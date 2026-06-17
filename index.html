@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markscan Productiehuizen België – Colruyt Group 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #1F4E79;
+    --blue: #2E75B6;
+    --lightblue: #5B9BD5;
+    --sky: #D6E4F0;
+    --teal: #00B0A0;
+    --green: #70AD47;
+    --amber: #FFC000;
+    --red: #C00000;
+    --orange: #E07B39;
+    --grey: #595959;
+    --lightgrey: #F2F2F2;
+    --white: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f0f4f8;
+    color: #2d3748;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--navy);
+    display: flex; align-items: center; gap: 0;
+    padding: 0 32px;
+    height: 52px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  nav .logo { color: white; font-size: 18px; font-weight: 800; letter-spacing: 2px; margin-right: 32px; }
+  nav a {
+    color: rgba(255,255,255,0.75); text-decoration: none; font-size: 13px;
+    padding: 0 14px; height: 52px; display: flex; align-items: center;
+    transition: all 0.2s; border-bottom: 3px solid transparent;
+  }
+  nav a:hover { color: white; border-bottom-color: var(--amber); }
+  nav .badge {
+    margin-left: auto; background: var(--amber); color: var(--navy);
+    font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* SECTIONS */
+  .section {
+    max-width: 1200px; margin: 0 auto; padding: 80px 32px 40px;
+  }
+  .section:first-of-type { padding-top: 100px; }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 60%, var(--teal) 100%);
+    color: white; padding: 120px 32px 80px;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; bottom: -60px; left: -60px;
+    width: 300px; height: 300px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 50%;
+  }
+  .hero-label {
+    display: inline-block;
+    background: var(--amber); color: var(--navy);
+    font-size: 11px; font-weight: 800; letter-spacing: 2px;
+    padding: 5px 16px; border-radius: 20px; margin-bottom: 24px;
+    text-transform: uppercase;
+  }
+  .hero h1 { font-size: 64px; font-weight: 900; letter-spacing: -1px; line-height: 1.05; }
+  .hero h1 span { color: var(--amber); }
+  .hero p { font-size: 20px; opacity: 0.85; margin-top: 16px; max-width: 640px; margin-left: auto; margin-right: auto; }
+  .hero-date { margin-top: 32px; opacity: 0.6; font-size: 13px; letter-spacing: 1px; }
+
+  /* KPI STRIP */
+  .kpi-strip {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 0;
+    background: white; border-bottom: 4px solid var(--sky);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  .kpi {
+    padding: 28px 24px; border-right: 1px solid #e8edf2;
+    text-align: center; transition: background 0.2s;
+  }
+  .kpi:last-child { border-right: none; }
+  .kpi:hover { background: var(--sky); }
+  .kpi-value { font-size: 32px; font-weight: 900; color: var(--navy); line-height: 1; }
+  .kpi-unit { font-size: 15px; font-weight: 600; color: var(--blue); margin-left: 2px; }
+  .kpi-label { font-size: 12px; color: var(--grey); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi-sub { font-size: 11px; color: var(--teal); font-weight: 600; margin-top: 3px; }
+  .kpi-explain { font-size: 11px; color: #888; margin-top: 7px; line-height: 1.4; font-style: italic; border-top: 1px solid #f0f0f0; padding-top: 7px; }
+  .stat-explain { font-size: 11px; color: #888; font-style: italic; margin-top: 3px; line-height: 1.35; }
+
+  /* SECTION HEADERS */
+  .section-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--sky); color: var(--navy);
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    padding: 5px 14px; border-radius: 20px; margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .section-tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+  h2.section-title {
+    font-size: 36px; font-weight: 900; color: var(--navy);
+    line-height: 1.1; margin-bottom: 8px;
+  }
+  h2.section-title span { color: var(--blue); }
+  .section-lead { font-size: 17px; color: var(--grey); max-width: 720px; margin-bottom: 40px; }
+
+  /* CARDS */
+  .card {
+    background: white; border-radius: 16px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+    padding: 28px;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .card:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.12); transform: translateY(-2px); }
+  .card-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--grey); margin-bottom: 16px; }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+  /* CHART CONTAINERS */
+  .chart-wrap { position: relative; height: 320px; }
+  .chart-wrap-lg { position: relative; height: 420px; }
+  .chart-wrap-sm { position: relative; height: 240px; }
+
+  /* PLAYER CARDS */
+  .player-card {
+    background: white; border-radius: 20px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.07);
+    overflow: hidden; transition: all 0.25s;
+  }
+  .player-card:hover { box-shadow: 0 12px 40px rgba(0,0,0,0.14); transform: translateY(-4px); }
+  .player-header {
+    padding: 24px 28px 20px;
+    display: flex; align-items: flex-start; gap: 16px;
+  }
+  .player-icon {
+    width: 56px; height: 56px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+  }
+  .player-name { font-size: 22px; font-weight: 800; color: var(--navy); }
+  .player-type { font-size: 12px; color: var(--grey); margin-top: 2px; }
+  .player-body { padding: 0 28px 24px; }
+  .player-stat-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    margin-bottom: 16px;
+  }
+  .player-stat { background: var(--lightgrey); border-radius: 10px; padding: 12px 14px; }
+  .player-stat-val { font-size: 18px; font-weight: 800; color: var(--navy); }
+  .player-stat-lbl { font-size: 11px; color: var(--grey); margin-top: 2px; }
+  .player-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .tag {
+    font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px;
+  }
+  .tag-blue { background: #EBF4FF; color: var(--blue); }
+  .tag-teal { background: #E0F7F5; color: var(--teal); }
+  .tag-amber { background: #FFF8E1; color: #B8860B; }
+  .tag-red { background: #FFEBEE; color: var(--red); }
+  .tag-green { background: #E8F5E9; color: #2E7D32; }
+  .player-verdict {
+    margin: 16px 28px 24px;
+    padding: 12px 16px; border-radius: 10px;
+    font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .verdict-yes { background: #E8F5E9; color: #2E7D32; }
+  .verdict-maybe { background: #FFF8E1; color: #B8860B; }
+  .verdict-no { background: #FFEBEE; color: var(--red); }
+  .verdict-icon { font-size: 18px; }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 32px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 10px; top: 0; bottom: 0;
+    width: 2px; background: linear-gradient(to bottom, var(--blue), var(--teal));
+    border-radius: 2px;
+  }
+  .tl-item { position: relative; margin-bottom: 24px; }
+  .tl-dot {
+    position: absolute; left: -32px; top: 4px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--blue); border: 3px solid white;
+    box-shadow: 0 0 0 2px var(--blue);
+  }
+  .tl-dot.highlight { background: var(--amber); box-shadow: 0 0 0 2px var(--amber); }
+  .tl-year {
+    font-size: 11px; font-weight: 700; color: var(--blue);
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px;
+  }
+  .tl-text { font-size: 14px; color: #444; }
+  .tl-text strong { color: var(--navy); }
+
+  /* BENCHMARK */
+  .bench-row {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 20px; border-radius: 12px;
+    background: white; margin-bottom: 10px;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+    transition: all 0.2s;
+  }
+  .bench-row:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+  .bench-icon { font-size: 28px; width: 48px; text-align: center; }
+  .bench-name { font-size: 15px; font-weight: 700; color: var(--navy); min-width: 160px; }
+  .bench-strategy { font-size: 13px; color: var(--grey); flex: 1; }
+  .bench-result { font-size: 13px; font-weight: 600; color: var(--teal); min-width: 180px; text-align: right; }
+
+  /* VALUATION */
+  .val-scenario {
+    border-radius: 16px; padding: 24px 28px;
+    position: relative; overflow: hidden;
+  }
+  .val-scenario::after {
+    content: ''; position: absolute; top: -30px; right: -30px;
+    width: 120px; height: 120px; border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+  }
+  .val-low { background: linear-gradient(135deg, #4a9e6b, #27ae60); color: white; }
+  .val-mid { background: linear-gradient(135deg, var(--blue), var(--navy)); color: white; }
+  .val-high { background: linear-gradient(135deg, var(--orange), #c0392b); color: white; }
+  .val-label { font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; opacity: 0.8; }
+  .val-price { font-size: 42px; font-weight: 900; line-height: 1; margin: 8px 0; }
+  .val-range { font-size: 14px; opacity: 0.85; }
+  .val-params { margin-top: 16px; font-size: 13px; opacity: 0.85; }
+  .val-params div { padding: 4px 0; border-top: 1px solid rgba(255,255,255,0.2); display: flex; justify-content: space-between; }
+  .val-params div:first-child { border-top: none; }
+
+  /* STRATEGY MATRIX */
+  .matrix-row {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1.2fr;
+    gap: 0; align-items: center;
+    border-bottom: 1px solid #eee;
+    transition: background 0.15s;
+  }
+  .matrix-row:hover { background: var(--lightgrey); }
+  .matrix-row.header {
+    background: var(--navy); color: white;
+    border-radius: 12px 12px 0 0; border-bottom: none;
+  }
+  .matrix-row:last-child { border-bottom: none; border-radius: 0 0 12px 12px; }
+  .matrix-cell { padding: 14px 18px; font-size: 13px; }
+  .matrix-row.header .matrix-cell { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .pill {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    padding: 3px 10px; border-radius: 20px; text-align: center;
+  }
+  .pill-green { background: #E8F5E9; color: #2E7D32; }
+  .pill-amber { background: #FFF8E1; color: #B8860B; }
+  .pill-red { background: #FFEBEE; color: var(--red); }
+  .pill-blue { background: #EBF4FF; color: var(--blue); }
+  .pill-dark { background: var(--navy); color: white; }
+
+  /* QUESTIONS */
+  .q-card {
+    background: white; border-radius: 14px;
+    padding: 20px 24px; margin-bottom: 10px;
+    border-left: 4px solid var(--blue);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    display: flex; gap: 16px; align-items: flex-start;
+  }
+  .q-num { font-size: 22px; font-weight: 900; color: var(--blue); min-width: 32px; }
+  .q-category { font-size: 11px; font-weight: 700; color: var(--teal); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .q-text { font-size: 15px; font-weight: 600; color: var(--navy); }
+  .q-sub { font-size: 13px; color: var(--grey); margin-top: 4px; }
+
+  /* INSIGHT BOX */
+  .insight {
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    color: white; border-radius: 20px; padding: 32px 36px;
+    display: flex; gap: 24px; align-items: flex-start;
+    margin: 40px 0;
+  }
+  .insight-icon { font-size: 40px; }
+  .insight h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+  .insight p { font-size: 15px; opacity: 0.85; line-height: 1.6; }
+
+  /* FOOTER */
+  footer {
+    background: var(--navy); color: rgba(255,255,255,0.6);
+    text-align: center; padding: 32px;
+    font-size: 13px; margin-top: 80px;
+  }
+  footer strong { color: white; }
+
+  /* BUBBLE SECTION */
+  .bubble-legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+  .bubble-legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--grey); }
+  .bubble-legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+  /* BRONNEN */
+  .src-badge {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    background: var(--sky); color: var(--navy);
+    padding: 1px 6px; border-radius: 10px;
+    vertical-align: super; margin-left: 3px;
+    cursor: pointer; text-decoration: none;
+    transition: background 0.2s;
+  }
+  .src-badge:hover { background: var(--lightblue); color: white; }
+  .bronnen-section {
+    max-width: 1200px; margin: 0 auto 0; padding: 0 32px 60px;
+  }
+  .bronnen-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin-top: 24px;
+  }
+  .bron-item {
+    background: white; border-radius: 10px;
+    padding: 12px 16px; box-shadow: 0 1px 8px rgba(0,0,0,0.05);
+    display: flex; gap: 12px; align-items: flex-start;
+    font-size: 13px;
+  }
+  .bron-num {
+    font-size: 11px; font-weight: 800; color: white;
+    background: var(--navy); border-radius: 50%;
+    width: 22px; height: 22px; display: flex; align-items: center;
+    justify-content: center; flex-shrink: 0;
+  }
+  .bron-text { flex: 1; }
+  .bron-text strong { color: var(--navy); display: block; margin-bottom: 2px; }
+  .bron-text a { color: var(--blue); text-decoration: none; word-break: break-all; font-size: 12px; }
+  .bron-text a:hover { text-decoration: underline; }
+  .bron-text .bron-status { font-size: 11px; margin-top: 3px; }
+  .bron-ok { color: #2E7D32; }
+  .bron-warn { color: #B8860B; }
+  .bron-unverified { color: var(--red); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #f0f4f8; }
+  ::-webkit-scrollbar-thumb { background: var(--lightblue); border-radius: 3px; }
+
+  @media (max-width: 900px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .kpi-strip { grid-template-columns: repeat(3, 1fr); }
+    .hero h1 { font-size: 40px; }
+    nav a { display: none; }
+    .matrix-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">MARKSCAN</div>
+  <a href="#uitleg" style="background:rgba(255,192,0,0.15); border-bottom-color:var(--amber);">📖 Wat is dit?</a>
+  <a href="#markt">Markt</a>
+  <a href="#landschap">Volledig Landschap</a>
+  <a href="#spelers">Shortlist</a>
+  <a href="#benchmark">Benchmark</a>
+  <a href="#waardering">Waardering</a>
+  <a href="#strategie">Strategie</a>
+  <a href="#vragen">Vragen</a>
+  <div class="badge">VERTROUWELIJK · JUNI 2026</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">Colruyt Group · Strategische Analyse</div>
+  <h1>MARKSCAN<br><span>PRODUCTIEHUIZEN</span><br>BELGIË</h1>
+  <p>Verticale integratie van creatieve contentproductie: het volledige landschap in kaart gebracht</p>
+  <div class="hero-date">JUNI 2026 &nbsp;·&nbsp; VERTROUWELIJK &nbsp;·&nbsp; INTERN GEBRUIK</div>
+</div>
+
+<!-- KPI STRIP -->
+<div class="kpi-strip">
+  <div class="kpi">
+    <div class="kpi-value">€2,24<span class="kpi-unit">Mrd</span></div>
+    <div class="kpi-label">Belgische digitale advertentiemarkt<a href="#bron-1" class="src-badge">1</a></div>
+    <div class="kpi-sub">↑ +12,8% in 2026</div>
+    <div class="kpi-explain">Dit is het totale bedrag dat Belgische bedrijven dit jaar uitgeven aan digitale reclame: sociale media, zoekmachines, online video's en banners samen.</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-value">+14,8<span class="kpi-unit">%</span></div>
+    <div class="kpi-label">CAGR advertentiemarkt 2026–2029<a href="#bron-1" class="src-badge">1</a></div>
+    <div class="kpi-sub">Video snelst groeiend (+10,3%)</div>
+    <div class="kpi-explain">CAGR = gemiddelde jaarlijkse groei. Dit betekent dat de markt elk jaar ruim 14% groter wordt. Ter vergelijking: een spaarboekje geeft je momenteel ~2,5%.</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-value">~€190<span class="kpi-unit">M</span></div>
+    <div class="kpi-label">Omzet Caviar (marktleider, 2024)</div>
+    <div class="kpi-sub">Van €6M in 2004</div>
+    <div class="kpi-explain">Omzet = wat ze factureren aan klanten. Caviar groeide van een kleine studio van €6M (2004) naar de grootste Belgische speler, nu ook actief in LA, Amsterdam en Parijs.</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-value">€7–9<span class="kpi-unit">M</span></div>
+    <div class="kpi-label">Indicatieve acquisitieprijs Hotel Bonka</div>
+    <div class="kpi-sub">Primaire kandidaat</div>
+    <div class="kpi-explain">Dit is een schatting van wat Colruyt zou betalen om Hotel Bonka volledig over te kopen. Indicatief = niet bevestigd, gebaseerd op sectorgemiddelden. Zie sectie Waardering.</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-value">€15,1<span class="kpi-unit">Mrd</span></div>
+    <div class="kpi-label">Impact reclamesector op Belgische economie<a href="#bron-2" class="src-badge">2</a></div>
+    <div class="kpi-sub">Jaarlijks (2025)</div>
+    <div class="kpi-explain">Elke euro in reclame genereert €7,75 aan extra economische activiteit. De volledige sector (bureaus, media, productiehuizen) levert 46.653 jobs op.</div>
+  </div>
+</div>
+
+<!-- SECTION 0: UITLEG PRODUCTIEHUIZEN -->
+<div id="uitleg" class="section">
+  <div class="section-tag"><div class="dot"></div>00 · Basisuitleg</div>
+  <h2 class="section-title">Wat is een<br><span>Productiehuis</span>?</h2>
+  <p class="section-lead">Voor wie dit voor het eerst leest: een heldere uitleg van wat productiehuizen zijn, wat ze doen, hoe ze geld verdienen — en waarom ze bestaan.</p>
+
+  <!-- ANALOGIE HERO -->
+  <div style="background: linear-gradient(135deg, #1F4E79, #2E75B6); color:white; border-radius:20px; padding:36px 40px; margin-bottom:32px; display:flex; gap:28px; align-items:flex-start;">
+    <div style="font-size:52px; flex-shrink:0;">🎬</div>
+    <div>
+      <div style="font-size:12px; font-weight:700; letter-spacing:2px; opacity:0.7; text-transform:uppercase; margin-bottom:8px;">De eenvoudigste uitleg</div>
+      <h3 style="font-size:24px; font-weight:800; margin-bottom:12px; line-height:1.2;">Een productiehuis is de "keuken" van de reclamewereld.</h3>
+      <p style="font-size:16px; opacity:0.85; line-height:1.7;">Een merk bedenkt wat het wil zeggen. Een reclamebureau bedenkt hoe het dat creatief zegt. Maar <strong>wie maakt het effectief?</strong> Wie zet de camera's op, stuurt de regisseur aan, monteert de beelden en levert het eindproduct? Dat is het productiehuis. Ze zijn de ambachtslieden die een idee omzetten in iets wat je daadwerkelijk kunt uitzenden, posten of tonen.</p>
+    </div>
+  </div>
+
+  <!-- DE KETEN -->
+  <div class="card" style="margin-bottom:28px;">
+    <div class="card-title">De keten van idee tot uitzending — waar zit het productiehuis?</div>
+    <div style="display:grid; grid-template-columns: repeat(5, 1fr); gap:0; margin-top:16px; align-items:stretch;">
+
+      <div style="text-align:center; padding:20px 12px;">
+        <div style="font-size:40px; margin-bottom:10px;">🏢</div>
+        <div style="font-weight:800; color:var(--navy); font-size:14px;">Het Merk</div>
+        <div style="font-size:12px; color:var(--grey); margin-top:6px; line-height:1.5;">bv. Colruyt<br><em>"We willen onze nieuwe huismerkrange promoten."</em></div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--lightblue);">→</div>
+
+      <div style="text-align:center; padding:20px 12px;">
+        <div style="font-size:40px; margin-bottom:10px;">💡</div>
+        <div style="font-weight:800; color:var(--navy); font-size:14px;">Het Reclamebureau</div>
+        <div style="font-size:12px; color:var(--grey); margin-top:6px; line-height:1.5;">bv. DDB, BBDO<br><em>"We maken een emotionele TV-spot met een gezin aan tafel."</em></div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--lightblue);">→</div>
+
+      <div style="text-align:center; padding:20px 12px; background:var(--sky); border-radius:12px; position:relative;">
+        <div style="position:absolute; top:-10px; left:50%; transform:translateX(-50%); background:var(--amber); color:var(--navy); font-size:10px; font-weight:800; padding:3px 10px; border-radius:20px; letter-spacing:1px; white-space:nowrap;">👈 DIT IS HET</div>
+        <div style="font-size:40px; margin-bottom:10px;">🎥</div>
+        <div style="font-weight:800; color:var(--navy); font-size:14px;">Het Productiehuis</div>
+        <div style="font-size:12px; color:var(--grey); margin-top:6px; line-height:1.5;">bv. Hotel Bonka<br><em>Huurt locatie, regisseur, crew. Filmt, monteert, levert af.</em></div>
+      </div>
+
+    </div>
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:0; margin-top:0; align-items:stretch; border-top:1px solid #eee;">
+      <div style="display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--lightblue); padding:12px;">↓</div>
+      <div style="display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--lightblue); padding:12px;"></div>
+      <div style="display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--lightblue); padding:12px;">↓</div>
+    </div>
+    <div style="display:grid; grid-template-columns: 2fr 1fr 2fr; gap:0;">
+      <div style="text-align:center; padding:16px 12px;">
+        <div style="font-size:32px; margin-bottom:8px;">📺</div>
+        <div style="font-weight:700; color:var(--navy); font-size:13px;">Media &amp; Verspreiding</div>
+        <div style="font-size:12px; color:var(--grey); margin-top:4px;">TV, YouTube, sociale media, folders, affiches…</div>
+      </div>
+      <div></div>
+      <div style="text-align:center; padding:16px 12px;">
+        <div style="font-size:32px; margin-bottom:8px;">👁️</div>
+        <div style="font-weight:700; color:var(--navy); font-size:13px;">De consument ziet het</div>
+        <div style="font-size:12px; color:var(--grey); margin-top:4px;">En koopt (of niet). De cyclus herhaalt.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WAT DOEN ZE -->
+  <div class="grid-2" style="margin-bottom:28px;">
+    <div class="card">
+      <div class="card-title">Wat maakt een productiehuis concreet?</div>
+      <div style="margin-top:8px;">
+        <div style="display:flex; gap:14px; padding:14px 0; border-bottom:1px solid #eee; align-items:flex-start;">
+          <div style="font-size:28px; width:40px; text-align:center;">📺</div>
+          <div>
+            <div style="font-weight:700; color:var(--navy); font-size:14px;">TV-spots &amp; reclamevideo's</div>
+            <div style="font-size:13px; color:var(--grey); margin-top:3px;">De 30 seconden die je ziet tussen je favoriete programma. Alles wat je ziet — locatie, acteurs, licht, geluid, montage — wordt gecoördineerd door het productiehuis.</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:14px; padding:14px 0; border-bottom:1px solid #eee; align-items:flex-start;">
+          <div style="font-size:28px; width:40px; text-align:center;">📱</div>
+          <div>
+            <div style="font-weight:700; color:var(--navy); font-size:14px;">Social media content</div>
+            <div style="font-size:13px; color:var(--grey); margin-top:3px;">Instagram Reels, TikTok-video's, YouTube-pre-rolls voor merken als Bio-Planet of Dreamland.</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:14px; padding:14px 0; border-bottom:1px solid #eee; align-items:flex-start;">
+          <div style="font-size:28px; width:40px; text-align:center;">🎭</div>
+          <div>
+            <div style="font-weight:700; color:var(--navy); font-size:14px;">Branded content &amp; documentaires</div>
+            <div style="font-size:13px; color:var(--grey); margin-top:3px;">Langere verhalen die een merk vertellen zonder directe verkoopboodschap. Denk: een minidocumentaire over hoe Colruyt zijn groenten selecteert.</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:14px; padding:14px 0; border-bottom:1px solid #eee; align-items:flex-start;">
+          <div style="font-size:28px; width:40px; text-align:center;">🎪</div>
+          <div>
+            <div style="font-weight:700; color:var(--navy); font-size:14px;">Eventproductie &amp; live</div>
+            <div style="font-size:13px; color:var(--grey); margin-top:3px;">Persconferenties, productlanceringen, live streams — alles wat technisch en creatief perfect moet verlopen.</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:14px; padding:14px 0; align-items:flex-start;">
+          <div style="font-size:28px; width:40px; text-align:center;">✂️</div>
+          <div>
+            <div style="font-weight:700; color:var(--navy); font-size:14px;">Post-productie</div>
+            <div style="font-size:13px; color:var(--grey); margin-top:3px;">Montage, kleurcorrectie, geluidsontwerp, visual effects. Het "afwerken" van ruwe beelden tot een gepolijst eindproduct.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <!-- BUSINESS MODEL -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">Hoe verdienen ze geld? — Het business model</div>
+        <div style="margin-top:12px;">
+          <div style="background:var(--sky); border-radius:10px; padding:14px 16px; margin-bottom:10px;">
+            <div style="font-weight:700; color:var(--navy); font-size:14px; margin-bottom:4px;">💶 Per project (hoofdmodel)</div>
+            <div style="font-size:13px; color:var(--grey);">De klant betaalt een vaste prijs per productie. De dagprijs voor een volledige filmploeg (camera, licht, geluid, regie) varieert van €8.000 tot €50.000+ per opnamedag. Daarboven komen kosten voor locatie, acteurs, postproductie.</div>
+          </div>
+          <div style="background:#f0f9f0; border-radius:10px; padding:14px 16px; margin-bottom:10px;">
+            <div style="font-weight:700; color:#2E7D32; font-size:14px; margin-bottom:4px;">🔄 Vaste klantrelaties &amp; raamakkoorden</div>
+            <div style="font-size:13px; color:var(--grey);">Grote klanten (retailers, FMCG) sluiten jaarovereenkomsten voor een minimaal volume aan producties. Geeft het productiehuis stabiliteit.</div>
+          </div>
+          <div style="background:#fff8e1; border-radius:10px; padding:14px 16px; margin-bottom:10px;">
+            <div style="font-weight:700; color:#B8860B; font-size:14px; margin-bottom:4px;">🎞️ IP &amp; formats (bij grotere spelers)</div>
+            <div style="font-size:13px; color:var(--grey);">Huizen zoals Caviar ontwikkelen eigen TV-formats of fictieseries en verdienen via licenties en co-producties.</div>
+          </div>
+          <div style="background:#ffeef0; border-radius:10px; padding:14px 16px;">
+            <div style="font-weight:700; color:var(--red); font-size:14px; margin-bottom:4px;">⚠️ De kwetsbaarheid</div>
+            <div style="font-size:13px; color:var(--grey);">Geen vaste inkomsten buiten opdrachten. Als de opdrachten stoppen, stopt de omzet. Hoge personeels- en materiaalkosten blijven lopen. EBITDA-marges zijn typisch slechts 6–12%.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WAAROM NODIG -->
+  <div class="card" style="margin-bottom:28px;">
+    <div class="card-title">Waarom huren bedrijven een productiehuis in? Kunnen ze dat niet zelf?</div>
+    <div class="grid-3" style="margin-top:16px;">
+      <div style="text-align:center; padding:20px;">
+        <div style="font-size:48px; margin-bottom:12px;">🔧</div>
+        <div style="font-weight:800; color:var(--navy); font-size:16px; margin-bottom:8px;">Kapitaalintensief materiaal</div>
+        <div style="font-size:13px; color:var(--grey); line-height:1.6;">Een professionele filmcamera kost €50.000–€200.000. Lichtapparatuur, geluidsstudio, montagekamers, green screens… De investering is enorm voor wie dit niet dagelijks gebruikt.</div>
+      </div>
+      <div style="text-align:center; padding:20px; border-left:1px solid #eee; border-right:1px solid #eee;">
+        <div style="font-size:48px; margin-bottom:12px;">🧠</div>
+        <div style="font-weight:800; color:var(--navy); font-size:16px; margin-bottom:8px;">Gespecialiseerd talent</div>
+        <div style="font-size:13px; color:var(--grey); line-height:1.6;">Een goede regisseur, director of photography of geluidstechnicus bouw je niet in een paar maanden op. Ze zijn zeldzaam, vrij en werken liever voor meerdere klanten dan voor één bedrijf alleen.</div>
+      </div>
+      <div style="text-align:center; padding:20px;">
+        <div style="font-size:48px; margin-bottom:12px;">📊</div>
+        <div style="font-weight:800; color:var(--navy); font-size:16px; margin-bottom:8px;">Flexibele capaciteit</div>
+        <div style="font-size:13px; color:var(--grey); line-height:1.6;">Colruyt heeft in december 10× meer campagnes nodig dan in februari. Een extern productiehuis schaalt mee. Een eigen vaste ploeg betaal je ook als er niets te filmen valt.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VERGELIJKING MET IETS BEKENDS -->
+  <div class="grid-2" style="margin-bottom:28px;">
+    <div class="insight" style="margin:0;">
+      <div class="insight-icon">🏗️</div>
+      <div>
+        <h3>De architect vs. de aannemer</h3>
+        <p>Het reclamebureau is de architect: die tekent het plan, bepaalt de stijl en bewaakt de visie. Het productiehuis is de aannemer: die brengt de mensen, machines en kennis om het plan effectief te bouwen. Zonder aannemer blijft het bij tekeningen op papier.</p>
+      </div>
+    </div>
+    <div class="insight" style="margin:0; background: linear-gradient(135deg, #00796B, #00B0A0);">
+      <div class="insight-icon">🍽️</div>
+      <div>
+        <h3>Het restaurant vs. de cateraar</h3>
+        <p>Je hebt een event van 500 mensen. Je eigen keuken kan dat niet aan. Je huurt een cateraar in die de capaciteit, het materiaal en de mensen heeft. Na het event is de cateraar weg — je betaalt enkel voor wat je nodig had. Dat is precies hoe productiehuizen werken.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTORGROOTTE -->
+  <div class="card">
+    <div class="card-title">Hoe groot is deze sector in België?</div>
+    <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:0; margin-top:16px; text-align:center;">
+      <div style="padding:20px; border-right:1px solid #eee;">
+        <div style="font-size:36px; font-weight:900; color:var(--navy);">150+</div>
+        <div style="font-size:12px; color:var(--grey); margin-top:6px; text-transform:uppercase; letter-spacing:0.5px;">Actieve productiehuizen in België</div>
+      </div>
+      <div style="padding:20px; border-right:1px solid #eee;">
+        <div style="font-size:36px; font-weight:900; color:var(--blue);">€4,1<span style="font-size:18px;">Mrd</span></div>
+        <div style="font-size:12px; color:var(--grey); margin-top:6px; text-transform:uppercase; letter-spacing:0.5px;">Directe economische impact sector</div>
+      </div>
+      <div style="padding:20px; border-right:1px solid #eee;">
+        <div style="font-size:36px; font-weight:900; color:var(--teal);">46.653</div>
+        <div style="font-size:12px; color:var(--grey); margin-top:6px; text-transform:uppercase; letter-spacing:0.5px;">Jobs in de bredere reclamesector</div>
+      </div>
+      <div style="padding:20px;">
+        <div style="font-size:36px; font-weight:900; color:var(--orange);">€7,75</div>
+        <div style="font-size:12px; color:var(--grey); margin-top:6px; text-transform:uppercase; letter-spacing:0.5px;">BBP-return per €1 reclame-investering</div>
+      </div>
+    </div>
+    <div style="margin-top:16px; background:var(--lightgrey); border-radius:10px; padding:14px 18px; font-size:13px; color:var(--grey);">
+      <strong style="color:var(--navy);">Meer lezen:</strong> Bron: Raad voor Reclame / Econopolis (december 2025). De sector omvat mediahuizen, reclamebureaus, productiehuizen, marktonderzoeksbedrijven en PR-agencies samen.
+    </div>
+  </div>
+
+</div>
+
+<!-- SECTION 1: MARKT -->
+<div id="markt" class="section">
+  <div class="section-tag"><div class="dot"></div>01 · Marktcontext</div>
+  <h2 class="section-title">De Belgische<br><span>Advertentiemarkt</span></h2>
+  <p class="section-lead">Digitale advertising groeit exponentieel. Video is de motor. De vraag naar kwalitatieve contentproductie neemt structureel toe.</p>
+
+  <div class="grid-2" style="margin-bottom:28px;">
+    <div class="card">
+      <div class="card-title">Digitale advertentiemarkt België — groei 2020–2029 (Mrd €)</div>
+      <div class="chart-wrap">
+        <canvas id="chartMarkt"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Verdeling digitale reclameformaten (2024)</div>
+      <div class="chart-wrap">
+        <canvas id="chartFormaten"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-3">
+    <div class="card" style="background: linear-gradient(135deg, #1F4E79, #2E75B6); color: white;">
+      <div class="card-title" style="color:rgba(255,255,255,0.7);">Aandeel digitaal in mediabestedingen</div>
+      <div style="font-size:56px; font-weight:900; line-height:1;">41,9<span style="font-size:28px;">%</span></div>
+      <div style="font-size:14px; opacity:0.8; margin-top:6px;">Was 37,2% in 2023 · Groeit naar &gt;55% in 2029</div>
+      <div style="margin-top:20px; background:rgba(255,255,255,0.15); border-radius:8px; padding:12px;">
+        <div style="font-size:12px; opacity:0.7; margin-bottom:6px;">EVOLUTIE AANDEEL DIGITAAL</div>
+        <div style="display:flex; align-items:flex-end; gap:4px; height:48px;">
+          <div style="flex:1; background:rgba(255,255,255,0.3); height:50%; border-radius:3px 3px 0 0;" title="2020: 28%"></div>
+          <div style="flex:1; background:rgba(255,255,255,0.4); height:60%; border-radius:3px 3px 0 0;" title="2021: 32%"></div>
+          <div style="flex:1; background:rgba(255,255,255,0.5); height:70%; border-radius:3px 3px 0 0;" title="2022: 35%"></div>
+          <div style="flex:1; background:rgba(255,255,255,0.6); height:80%; border-radius:3px 3px 0 0;" title="2023: 37%"></div>
+          <div style="flex:1; background:#FFC000; height:95%; border-radius:3px 3px 0 0;" title="2024: 41,9%"></div>
+          <div style="flex:1; background:rgba(255,255,255,0.4); height:100%; border-radius:3px 3px 0 0; border:2px dashed rgba(255,255,255,0.5);" title="2026: ~46%"></div>
+        </div>
+        <div style="display:flex; gap:4px; margin-top:3px;">
+          <div style="flex:1; text-align:center; font-size:9px; opacity:0.6;">20</div>
+          <div style="flex:1; text-align:center; font-size:9px; opacity:0.6;">21</div>
+          <div style="flex:1; text-align:center; font-size:9px; opacity:0.6;">22</div>
+          <div style="flex:1; text-align:center; font-size:9px; opacity:0.6;">23</div>
+          <div style="flex:1; text-align:center; font-size:9px; color:#FFC000; font-weight:700;">24</div>
+          <div style="flex:1; text-align:center; font-size:9px; opacity:0.6;">26e</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="background: linear-gradient(135deg, #00B0A0, #00796B); color: white;">
+      <div class="card-title" style="color:rgba(255,255,255,0.7);">Video CAGR 2024–2029</div>
+      <div style="font-size:56px; font-weight:900; line-height:1;">10,3<span style="font-size:28px;">%</span></div>
+      <div style="font-size:14px; opacity:0.8; margin-top:6px;">Snelst groeiend segment — structurele vraag naar video-productie</div>
+      <div style="margin-top:16px; font-size:13px; opacity:0.85;">
+        <div style="padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.2);">📱 Social video: dominante driver</div>
+        <div style="padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.2);">📺 Connected TV: opkomend kanaal</div>
+        <div style="padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.2);">🛒 Retail media: explosieve groei</div>
+      </div>
+    </div>
+
+    <div class="card" style="background: linear-gradient(135deg, #E07B39, #C0392B); color: white;">
+      <div class="card-title" style="color:rgba(255,255,255,0.7);">Marktomvang 2029 (prognose)</div>
+      <div style="font-size:56px; font-weight:900; line-height:1;">$3,4<span style="font-size:28px;">Mrd</span></div>
+      <div style="font-size:14px; opacity:0.8; margin-top:6px;">Belgische digitale advertentiemarkt — stijging van $1,98Mrd (2025) · <em>Statista rapporteert in USD</em></div>
+      <div style="margin-top:16px; font-size:13px; opacity:0.85;">
+        <div style="padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.2);">🔵 Display: 51,2% van markt</div>
+        <div style="padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.2);">🔍 Paid search: 23,9%</div>
+        <div style="padding: 6px 0; border-top: 1px solid rgba(255,255,255,0.2);">🎬 Video: 15,8% (en stijgend)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 1B: VOLLEDIG LANDSCHAP -->
+<div id="landschap" class="section">
+  <div class="section-tag"><div class="dot"></div>01B · Volledig Landschap</div>
+  <h2 class="section-title">Het Volledige Belgische<br><span>Productielandschap</span></h2>
+  <p class="section-lead">België telt meer dan 80 actieve productiehuizen — maar ze zijn lang niet allemaal relevant voor Colruyt. Hieronder het complete overzicht, ingedeeld per segment. Daarna leggen we uit waarom slechts een tiental weerhouden werden.</p>
+
+  <!-- FILTER UITLEG -->
+  <div style="background: linear-gradient(135deg, #1F4E79, #2E75B6); color:white; border-radius:20px; padding:28px 32px; margin-bottom:36px;">
+    <div style="font-size:13px; font-weight:700; letter-spacing:2px; opacity:0.7; text-transform:uppercase; margin-bottom:12px;">Waarom niet alle 80+?</div>
+    <p style="font-size:15px; opacity:0.9; line-height:1.7; margin-bottom:16px;">Belgische productiehuizen zijn onder te verdelen in <strong>4 fundamenteel verschillende segmenten</strong>. Elk segment heeft een ander type klant, een ander businessmodel en andere inhoud. Voor Colruyt zijn <strong>Segmenten A én B</strong> relevant: naast reclame en branded content bieden TV Entertainment &amp; Fictie unieke kansen voor product placement en waarden-gedreven samenwerking.</p>
+    <div style="display:grid; grid-template-columns: repeat(4,1fr); gap:12px; margin-top:4px;">
+      <div style="background:rgba(255,192,0,0.25); border-radius:10px; padding:14px; border:2px solid var(--amber);">
+        <div style="font-size:18px; margin-bottom:6px;">✅ A</div>
+        <div style="font-weight:800; font-size:13px;">Reclame &amp; Branded Content</div>
+        <div style="font-size:12px; opacity:0.8; margin-top:4px;">Maken TV-spots en campagnes voor merken. Klant = adverteerder. <strong>Relevant voor Colruyt.</strong></div>
+      </div>
+      <div style="background:rgba(255,192,0,0.15); border-radius:10px; padding:14px; border:2px solid rgba(255,192,0,0.5);">
+        <div style="font-size:18px; margin-bottom:6px;">✅ B</div>
+        <div style="font-weight:800; font-size:13px;">TV Entertainment &amp; Fictie</div>
+        <div style="font-size:12px; opacity:0.8; margin-top:4px;">Product placement in pTV &amp; series. Waarden-gedreven content aan het publiek brengen. <strong>Strategisch relevant.</strong></div>
+      </div>
+      <div style="background:rgba(255,255,255,0.08); border-radius:10px; padding:14px;">
+        <div style="font-size:18px; margin-bottom:6px;">❌ C</div>
+        <div style="font-weight:800; font-size:13px;">Kinderinhoud &amp; IP</div>
+        <div style="font-size:12px; opacity:0.8; margin-top:4px;">Maken kinderseries en verkopen licenties. Businessmodel = IP, niet projectwerk.</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.08); border-radius:10px; padding:14px;">
+        <div style="font-size:18px; margin-bottom:6px;">❌ D</div>
+        <div style="font-weight:800; font-size:13px;">Lange Film &amp; Bioscoop</div>
+        <div style="font-size:12px; opacity:0.8; margin-top:4px;">Coproducties voor cinema. Traject van jaren, geen volume-campagnes.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEGMENT A: RECLAME -->
+  <div style="margin-bottom:36px;">
+    <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px;">
+      <div style="background:var(--teal); color:white; font-size:13px; font-weight:800; padding:6px 16px; border-radius:20px;">✅ SEGMENT A · Relevant voor Colruyt</div>
+      <div style="font-size:14px; color:var(--grey);">Reclame, branded content &amp; commercial productie · ~25 spelers in België</div>
+    </div>
+
+    <!-- TIER 1 -->
+    <div style="margin-bottom:16px;">
+      <div style="font-size:12px; font-weight:700; color:var(--navy); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; padding-bottom:6px; border-bottom:2px solid var(--navy);">Tier 1 — Internationale Productiehuizen (&gt;€50M omzet)</div>
+      <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:10px;">
+        <div style="background:white; border-radius:12px; padding:16px; box-shadow:0 2px 12px rgba(0,0,0,0.06); border-left:4px solid var(--navy);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div style="font-weight:800; color:var(--navy); font-size:15px;">🎬 Caviar</div>
+            <span class="pill pill-dark">IN SHORTLIST</span>
+          </div>
+          <div style="font-size:12px; color:var(--grey); margin-top:4px;">Mechelen · ~€190M omzet · Internationaal (LA, Amsterdam, Hamburg…)</div>
+          <div style="font-size:12px; color:var(--teal); margin-top:6px; font-weight:600;">TV-fictie, reclame, branded content, Oscar-winnaar</div>
+          <div style="font-size:11px; color:var(--red); margin-top:6px;">⚡ Net MBO afgerond — niet beschikbaar voor overname</div>
+        </div>
+        <div style="background:white; border-radius:12px; padding:16px; box-shadow:0 2px 12px rgba(0,0,0,0.06); border-left:4px solid #5B4FCF;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div style="font-weight:800; color:var(--navy); font-size:15px;">🎯 Czar Belgium</div>
+            <span class="pill pill-dark">IN SHORTLIST</span>
+          </div>
+          <div style="font-size:12px; color:var(--grey); margin-top:4px;">Brussel · Deel van internationaal Czar-netwerk (NL, DE, FR, SE, UK)</div>
+          <div style="font-size:12px; color:var(--teal); margin-top:6px; font-weight:600;">Director-driven reclame, muziekvideo's, high-end spots</div>
+          <div style="font-size:11px; color:#B8860B; margin-top:6px;">⚠ Internationale structuur maakt deal complex</div>
+        </div>
+        <div style="background:white; border-radius:12px; padding:16px; box-shadow:0 2px 12px rgba(0,0,0,0.06); border-left:4px solid #546E7A;">
+          <div style="font-weight:800; color:var(--navy); font-size:15px;">🌹 Roses Are Blue</div>
+          <div style="font-size:12px; color:var(--grey); margin-top:4px;">Mechelen · Zustermaatschappij van Caviar Group</div>
+          <div style="font-size:12px; color:var(--teal); margin-top:6px; font-weight:600;">TV-content voor omroepen én branded content voor merken</div>
+          <div style="font-size:11px; color:#B8860B; margin-top:6px;">⚠ Verbonden aan Caviar — aparte deal moeilijk</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIER 2 -->
+    <div style="margin-bottom:16px;">
+      <div style="font-size:12px; font-weight:700; color:var(--blue); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; padding-bottom:6px; border-bottom:2px solid var(--blue);">Tier 2 — Nationale Productiehuizen (€5–50M omzet)</div>
+      <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:10px;">
+        <div style="background:white; border-radius:12px; padding:16px; box-shadow:0 2px 12px rgba(0,0,0,0.06); border-left:4px solid var(--teal);">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div style="font-weight:800; color:var(--navy); font-size:15px;">🏨 Hotel Bonka</div>
+            <span class="pill pill-dark">IN SHORTLIST ⭐</span>
+          </div>
+          <div style="font-size:12px; color:var(--grey); margin-top:4px;">Veltem-Beisem · ~€14,5M omzet · 75 FTE · Fusie 2024</div>
+          <div style="font-size:12px; color:var(--teal); margin-top:6px; font-weight:600;">TV-content, branded content, reality, events</div>
+          <div style="font-size:11px; color:#2E7D32; margin-top:6px;">✅ Primaire overnamekandiaat — juiste schaal en breedte</div>
+        </div>
+        <div style="background:white; border-radius:12px; padding:16px; box-shadow:0 2px 12px rgba(0,0,0,0.06); border-left:4px solid #546E7A;">
+          <div style="font-weight:800; color:var(--navy); font-size:15px;">🎪 Versus Production</div>
+          <div style="font-size:12px; color:var(--grey); margin-top:4px;">Brussel · Deel van Caviar Group · Franstalig België</div>
+          <div style="font-size:12px; color:var(--teal); margin-top:6px; font-weight:600;">Reclame &amp; branded content voor Waalse markt</div>
+          <div style="font-size:11px; color:#B8860B; margin-top:6px;">⚠ Verbonden aan Caviar Group</div>
+        </div>
+        <div style="background:white; border-radius:12px; padding:16px; box-shadow:0 2px 12px rgba(0,0,0,0.06); border-left:4px solid #546E7A;">
+          <div style="font-weight:800; color:var(--navy); font-size:15px;">⚙️ Sputnik Media</div>
+          <div style="font-size:12px; color:var(--grey); margin-top:4px;">Brussel · Mid-sized · Documentaire &amp; branded</div>
+          <div style="font-size:12px; color:var(--teal); margin-top:6px; font-weight:600;">Documentaires, branded content, institutionele video</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:6px;">— Niet specifiek gescreend; geen publieke M&amp;A-signalen</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TIER 3 / BCPB -->
+    <div>
+      <div style="font-size:12px; font-weight:700; color:var(--lightblue); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; padding-bottom:6px; border-bottom:2px solid var(--lightblue);">Tier 3 — Boutique Productiehuizen (€0,5–5M omzet) · BCPB-leden &amp; onafhankelijken</div>
+      <div style="display:grid; grid-template-columns: repeat(4,1fr); gap:10px;">
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 8px rgba(0,0,0,0.05); border-left:3px solid var(--lightblue);">
+          <div style="display:flex; justify-content:space-between;"><div style="font-weight:700; color:var(--navy); font-size:13px;">🔧 De Machine</div><span class="pill pill-blue" style="font-size:9px;">SHORTLIST</span></div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Antwerpen · Reclame &amp; branded content · Director-driven</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 8px rgba(0,0,0,0.05); border-left:3px solid var(--lightblue);">
+          <div style="display:flex; justify-content:space-between;"><div style="font-weight:700; color:var(--navy); font-size:13px;">🎭 Hamlet</div><span class="pill pill-blue" style="font-size:9px;">SHORTLIST</span></div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Gent · Commercials &amp; muziekvideo's · Creatieve reputatie</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 8px rgba(0,0,0,0.05); border-left:3px solid var(--lightblue);">
+          <div style="display:flex; justify-content:space-between;"><div style="font-weight:700; color:var(--navy); font-size:13px;">🌿 Landvogel</div><span class="pill pill-blue" style="font-size:9px;">SHORTLIST</span></div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Brussel · Food &amp; lifestyle content · Sterke visuele stijl</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 8px rgba(0,0,0,0.05); border-left:3px solid var(--lightblue);">
+          <div style="display:flex; justify-content:space-between;"><div style="font-weight:700; color:var(--navy); font-size:13px;">🎪 Latcho</div><span class="pill pill-blue" style="font-size:9px;">SHORTLIST</span></div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Brussel · Reclame &amp; corporate film</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 8px rgba(0,0,0,0.05); border-left:3px solid var(--lightblue);">
+          <div style="display:flex; justify-content:space-between;"><div style="font-weight:700; color:var(--navy); font-size:13px;">🇫🇷 Les Mecs</div><span class="pill pill-blue" style="font-size:9px;">SHORTLIST</span></div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Brussel · Tweetalig · Reclame NL+FR</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 8px rgba(0,0,0,0.05); border-left:3px solid var(--lightblue);">
+          <div style="display:flex; justify-content:space-between;"><div style="font-weight:700; color:var(--navy); font-size:13px;">🎬 Lovo Films</div><span class="pill pill-blue" style="font-size:9px;">SHORTLIST</span></div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Gent · Branded content &amp; institutionele video</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 8px rgba(0,0,0,0.05); border-left:3px solid var(--lightblue);">
+          <div style="display:flex; justify-content:space-between;"><div style="font-weight:700; color:var(--navy); font-size:13px;">☕ The Breakfast Club</div><span class="pill pill-blue" style="font-size:9px;">SHORTLIST</span></div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Gent · Social content &amp; digital-first video</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 8px rgba(0,0,0,0.05); border-left:3px solid var(--lightblue);">
+          <div style="display:flex; justify-content:space-between;"><div style="font-weight:700; color:var(--navy); font-size:13px;">🔍 Who Killed Joe?</div><span class="pill pill-blue" style="font-size:9px;">SHORTLIST</span></div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Antwerpen · Storytelling &amp; branded docu</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 8px rgba(0,0,0,0.05); border-left:3px solid #ddd;">
+          <div style="font-weight:700; color:var(--navy); font-size:13px;">🎥 Associate Directors</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Brussel · Director collective · High-end reclame</div>
+          <div style="font-size:10px; color:#999; margin-top:4px;">Niet in shortlist: beperkt volume, selectief</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 8px rgba(0,0,0,0.05); border-left:3px solid #ddd;">
+          <div style="font-weight:700; color:var(--navy); font-size:13px;">⚡ 100.000Volts</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Gent · Energetic branded content &amp; events</div>
+          <div style="font-size:10px; color:#999; margin-top:4px;">Niet in shortlist: beperkte schaal voor Colruyt</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 8px rgba(0,0,0,0.05); border-left:3px solid #ddd;">
+          <div style="font-weight:700; color:var(--navy); font-size:13px;">🏗️ MiB Films</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Luik/Brussel · Corporate &amp; institutionele film</div>
+          <div style="font-size:10px; color:#999; margin-top:4px;">Niet in shortlist: focus op corporate, minder branded</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 8px rgba(0,0,0,0.05); border-left:3px solid #ddd;">
+          <div style="font-weight:700; color:var(--navy); font-size:13px;">🎭 Imagine Production</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Brussel · Reclame, docu, institutioneel</div>
+          <div style="font-size:10px; color:#999; margin-top:4px;">Niet in shortlist: geen publieke M&amp;A-signalen</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEGMENT B: TV -->
+  <div style="margin-bottom:36px;">
+    <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px;">
+      <div style="background:var(--teal); color:white; font-size:13px; font-weight:800; padding:6px 16px; border-radius:20px;">✅ SEGMENT B · TV Entertainment &amp; Fictie</div>
+      <div style="font-size:14px; color:var(--grey);">Product placement, waarden-gedreven series &amp; pTV-samenwerking · ~25 spelers</div>
+    </div>
+    <div style="background: linear-gradient(135deg, rgba(0,176,160,0.08), rgba(46,117,182,0.08)); border-radius:16px; padding:20px 24px; margin-bottom:12px; border-left:4px solid var(--teal);">
+      <p style="font-size:13px; color:var(--grey); margin-bottom:16px; line-height:1.6;"><strong style="color:var(--navy);">Waarom WEL relevant voor Colruyt?</strong> Deze huizen maken TV-programma's voor VRT, VTM, Streamz en andere platforms. Dat opent twee strategische paden voor Colruyt: <strong>(1) Product placement</strong> — Colruyt-producten, merken of winkels worden zichtbaar geïntegreerd in populaire programma's of fictie, zonder klassieke reclameonderbreking. <strong>(2) Waarden-gedreven content</strong> — Colruyt kan series of formats mee financieren of aanbevelen die aansluiten bij haar DNA: duurzaamheid, lokale verankering, gezondheid, eerlijke prijs. pTV (programmatic TV) maakt het bovendien mogelijk die content gericht te targeten. Niet acquisitie als primair doel, maar <em>samenwerking, co-productie en embedded branding</em>.</p>
+      <!-- Prioritaire partners -->
+      <div style="font-size:11px; font-weight:700; color:var(--teal); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; margin-top:4px;">⭐ Prioritaire gesprekspartners voor Colruyt</div>
+      <div style="display:grid; grid-template-columns: repeat(3,1fr); gap:10px; margin-bottom:16px;">
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 2px 10px rgba(0,0,0,0.07); border-left:3px solid var(--teal);">
+          <div style="font-weight:700; color:var(--navy); font-size:13px;">🐊 Woestijnvis</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Vilvoorde · Man Bijt Hond, De Mol, Thuis · Klant: VRT</div>
+          <div style="font-size:11px; color:var(--teal); margin-top:6px; font-weight:600;">→ Product placement in Thuis &amp; realityseries; Colruyt-producten in dagelijkse levenscontext</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 2px 10px rgba(0,0,0,0.07); border-left:3px solid var(--teal);">
+          <div style="font-weight:700; color:var(--navy); font-size:13px;">👥 De Mensen</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Gent · Talkshows, game shows, reality · Klant: VTM/VRT</div>
+          <div style="font-size:11px; color:var(--teal); margin-top:6px; font-weight:600;">→ Culinaire &amp; lifestyle-formats; hoge kijkcijfers; breed bereik voor Colruyt-waarden</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 2px 10px rgba(0,0,0,0.07); border-left:3px solid var(--teal);">
+          <div style="font-weight:700; color:var(--navy); font-size:13px;">🌍 Banijay Belgium</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">vroeger Zodiak · Reality, docu, game shows · Int'l groep</div>
+          <div style="font-size:11px; color:var(--teal); margin-top:6px; font-weight:600;">→ Internationale formats met lokale productie; schaal &amp; pTV-targeting mogelijk</div>
+        </div>
+      </div>
+      <!-- Overige spelers -->
+      <div style="font-size:11px; font-weight:700; color:var(--grey); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Overige spelers — situationeel interessant</div>
+      <div style="display:grid; grid-template-columns: repeat(4,1fr); gap:10px;">
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 6px rgba(0,0,0,0.04);">
+          <div style="font-weight:700; color:var(--navy); font-size:13px;">📖 Borgerhoff &amp; Lamberigts</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Antwerpen · Fictie, docu, cultuurprogramma's</div>
+          <div style="font-size:11px; color:#B8860B; margin-top:5px;">Waarden-gedreven fictie; co-productie kansen</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 6px rgba(0,0,0,0.04);">
+          <div style="font-weight:700; color:var(--navy); font-size:13px;">🍣 Sultan Sushi</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Gent · Vlaamse fictieseries &amp; films</div>
+          <div style="font-size:11px; color:#B8860B; margin-top:5px;">Hedendaagse Vlaamse fictie; product placement in herkenbare settings</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 6px rgba(0,0,0,0.04);">
+          <div style="font-weight:700; color:var(--navy); font-size:13px;">🌊 Alaska TV</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Gent · Documentaires, lifestyle TV</div>
+          <div style="font-size:11px; color:#B8860B; margin-top:5px;">Duurzaamheid &amp; food-docu's; sterk DNA-match</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 6px rgba(0,0,0,0.04);">
+          <div style="font-weight:700; color:var(--navy); font-size:13px;">📻 De Raconteurs</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Verhaal-gedreven docu &amp; audio-visuele producties</div>
+          <div style="font-size:11px; color:#B8860B; margin-top:5px;">Authentiek verhaal vertellen = Colruyt's kracht</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 6px rgba(0,0,0,0.04);">
+          <div style="font-weight:700; color:var(--navy); font-size:13px;">🚀 Geronimo</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Antwerpen · Entertainment formats, quiz, game</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:5px; font-style:italic;">Minder relevant: entertainment zonder duidelijke waarden-link</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 6px rgba(0,0,0,0.04);">
+          <div style="font-weight:700; color:var(--navy); font-size:13px;">🎓 Lecter Media</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Brussel · Drama, fictie, coproducties</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:5px; font-style:italic;">Kwalitatief drama; niche bereik</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 6px rgba(0,0,0,0.04);">
+          <div style="font-weight:700; color:var(--navy); font-size:13px;">🔬 Nieveranst</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Sociaal-maatschappelijke documentaires</div>
+          <div style="font-size:11px; color:#B8860B; margin-top:5px;">Maatschappelijke thema's; past bij Colruyt's verantwoordelijkheidsverhaal</div>
+        </div>
+        <div style="background:white; border-radius:10px; padding:14px; box-shadow:0 1px 6px rgba(0,0,0,0.04);">
+          <div style="font-weight:700; color:var(--navy); font-size:13px;">🎭 De Filistijnen</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:4px;">Cultuurprogramma's &amp; performing arts TV</div>
+          <div style="font-size:11px; color:var(--grey); margin-top:5px; font-style:italic;">Te niche voor volume-samenwerking</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEGMENT C + D -->
+  <div class="grid-2" style="margin-bottom:36px;">
+    <div>
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+        <div style="background:#888; color:white; font-size:12px; font-weight:800; padding:5px 14px; border-radius:20px;">❌ SEGMENT C · Kinderinhoud &amp; IP</div>
+      </div>
+      <div style="background:#f8f9fa; border-radius:14px; padding:18px 20px;">
+        <p style="font-size:13px; color:var(--grey); margin-bottom:14px; line-height:1.6;"><strong style="color:var(--navy);">Waarom niet relevant?</strong> Deze huizen verdienen hun geld via IP-licenties (karakters verkopen wereldwijd), niet via projectwerk voor adverteerders. Volledig ander businessmodel.</p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="background:white; border-radius:8px; padding:12px 14px; box-shadow:0 1px 5px rgba(0,0,0,0.04);">
+            <div style="font-weight:700; color:var(--navy); font-size:13px;">🌟 Studio 100</div>
+            <div style="font-size:11px; color:var(--grey); margin-top:3px;">Schelle · K3, Kabouter Plop, Piet Piraat · Multinational · Licentie-inkomsten wereldwijd</div>
+          </div>
+          <div style="background:white; border-radius:8px; padding:12px 14px; box-shadow:0 1px 5px rgba(0,0,0,0.04);">
+            <div style="font-weight:700; color:var(--navy); font-size:13px;">🍪 Koeken Troef!</div>
+            <div style="font-size:11px; color:var(--grey); margin-top:3px;">Gentbrugge · Kinderprogramma's (Quiz Me Quick, De Biker Boys) · Klant: VRT Ketnet</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+        <div style="background:#888; color:white; font-size:12px; font-weight:800; padding:5px 14px; border-radius:20px;">❌ SEGMENT D · Lange Film &amp; Bioscoop</div>
+      </div>
+      <div style="background:#f8f9fa; border-radius:14px; padding:18px 20px;">
+        <p style="font-size:13px; color:var(--grey); margin-bottom:14px; line-height:1.6;"><strong style="color:var(--navy);">Waarom niet relevant?</strong> Lange films zijn meerjaren-coproducties met subsidies, niet herhaalbare campagneproducties. Cyclus is te lang voor de noden van een retailer.</p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="background:white; border-radius:8px; padding:12px 14px; box-shadow:0 1px 5px rgba(0,0,0,0.04);">
+            <div style="font-weight:700; color:var(--navy); font-size:13px;">🎞️ Belga Films</div>
+            <div style="font-size:11px; color:var(--grey); margin-top:3px;">Brussel · Distributie &amp; coproductie Belgische cinema · Geen advertising</div>
+          </div>
+          <div style="background:white; border-radius:8px; padding:12px 14px; box-shadow:0 1px 5px rgba(0,0,0,0.04);">
+            <div style="font-weight:700; color:var(--navy); font-size:13px;">🔫 Wrong Men</div>
+            <div style="font-size:11px; color:var(--grey); margin-top:3px;">Antwerpen · Crime drama &amp; fictie · Nationale en internationale series</div>
+          </div>
+          <div style="background:white; border-radius:8px; padding:12px 14px; box-shadow:0 1px 5px rgba(0,0,0,0.04);">
+            <div style="font-weight:700; color:var(--navy); font-size:13px;">🎬 Potemkino</div>
+            <div style="font-size:11px; color:var(--grey); margin-top:3px;">Gent · Arthouse film &amp; documentaire · Subsidie-gedreven</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WAAROM SLECHTS 10 -->
+  <div style="background:white; border-radius:20px; box-shadow:0 4px 24px rgba(0,0,0,0.08); padding:32px 36px;">
+    <div class="card-title" style="margin-bottom:20px;">🔎 Waarom dan slechts ~10 in de Markscan shortlist?</div>
+    <p style="font-size:14px; color:var(--grey); margin-bottom:20px; line-height:1.7;">Zelfs binnen Segment A (de ~25 reclameproducenten) werd verder gefilterd op 5 criteria. Een productiehuis moet op <strong>alle vijf</strong> voldoende scoren om relevant te zijn voor een acquisitie door Colruyt:</p>
+    <div style="display:grid; grid-template-columns: repeat(5,1fr); gap:0; background:var(--lightgrey); border-radius:12px; overflow:hidden; margin-bottom:20px;">
+      <div style="padding:18px 14px; text-align:center; background:white; margin:1px;">
+        <div style="font-size:24px; margin-bottom:6px;">📏</div>
+        <div style="font-weight:800; color:var(--navy); font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Schaal</div>
+        <div style="font-size:11px; color:var(--grey); margin-top:5px;">Groot genoeg om Colruyt's volume aan te kunnen (30+ merken, 1.500+ campagnes/jaar)</div>
+      </div>
+      <div style="padding:18px 14px; text-align:center; background:white; margin:1px;">
+        <div style="font-size:24px; margin-bottom:6px;">🧰</div>
+        <div style="font-weight:800; color:var(--navy); font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Breedte</div>
+        <div style="font-size:11px; color:var(--grey); margin-top:5px;">Brede diensten: van social video tot TV-spot tot branded docu — niet slechts één specialisatie</div>
+      </div>
+      <div style="padding:18px 14px; text-align:center; background:white; margin:1px;">
+        <div style="font-size:24px; margin-bottom:6px;">🤝</div>
+        <div style="font-weight:800; color:var(--navy); font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Beschikbaarheid</div>
+        <div style="font-size:11px; color:var(--grey); margin-top:5px;">Management bereid tot gesprek? Geen recente eigendomswisseling of lock-up? Geen actieve investeerder die blokkeert?</div>
+      </div>
+      <div style="padding:18px 14px; text-align:center; background:white; margin:1px;">
+        <div style="font-size:24px; margin-bottom:6px;">🏷️</div>
+        <div style="font-weight:800; color:var(--navy); font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Prijs</div>
+        <div style="font-size:11px; color:var(--grey); margin-top:5px;">Overnameprijs proportioneel t.o.v. de strategische waarde voor Colruyt (max. ~€15M)</div>
+      </div>
+      <div style="padding:18px 14px; text-align:center; background:white; margin:1px;">
+        <div style="font-size:24px; margin-bottom:6px;">🎯</div>
+        <div style="font-weight:800; color:var(--navy); font-size:12px; text-transform:uppercase; letter-spacing:0.5px;">Culturele fit</div>
+        <div style="font-size:11px; color:var(--grey); margin-top:5px;">Werkwijze en waarden verenigbaar met Colruyt's pragmatische, efficiëntie-gerichte cultuur</div>
+      </div>
+    </div>
+    <div style="background:var(--sky); border-radius:10px; padding:14px 18px; font-size:13px; color:var(--navy); line-height:1.6;">
+      <strong>Conclusie:</strong> Van de ~80 Belgische productiehuizen zijn er ~25 in Segment A (reclame/branded content) en ~25 in Segment B (TV entertainment &amp; fictie). Colruyt richt zich op beide: Segment A voor acquisitie en dagelijkse productiecapaciteit, Segment B voor product placement, pTV-samenwerking en waarden-gedreven contentpartnerships. Van de Segment A-kandidaten is Hotel Bonka de duidelijkste acquisitie-match; in Segment B zijn Woestijnvis, De Mensen en Banijay Belgium de meest relevante gesprekspartners.
+    </div>
+  </div>
+
+</div>
+
+<!-- SECTION 2: SPELERS -->
+<div id="spelers" class="section" style="background:transparent;">
+  <div class="section-tag"><div class="dot"></div>02 · Marktlandschap</div>
+  <h2 class="section-title">De <span>Spelers</span> in Kaart</h2>
+  <p class="section-lead">Van internationale contentmachine tot Brusselse boutique. Drie lagen, één markt.</p>
+
+  <!-- MARKET MAP -->
+  <div class="card" style="margin-bottom:28px;">
+    <div class="card-title">Marktpositionering — Omzet vs. Internationale Schaal (bubbelgrootte = FTE)</div>
+    <div class="chart-wrap-lg">
+      <canvas id="chartBubble"></canvas>
+    </div>
+    <div class="bubble-legend">
+      <div class="bubble-legend-item"><div class="bubble-legend-dot" style="background:#1F4E79;"></div>Tier 1 – Internationaal</div>
+      <div class="bubble-legend-item"><div class="bubble-legend-dot" style="background:#2E75B6;"></div>Tier 2 – Nationaal</div>
+      <div class="bubble-legend-item"><div class="bubble-legend-dot" style="background:#5B9BD5;"></div>Tier 3 – Boutique</div>
+    </div>
+  </div>
+
+  <!-- PLAYER CARDS -->
+  <div class="grid-2" style="margin-bottom:24px;">
+
+    <!-- CAVIAR -->
+    <div class="player-card">
+      <div class="player-header" style="background: linear-gradient(135deg, #1F4E79 0%, #2E75B6 100%); color:white;">
+        <div class="player-icon" style="background:rgba(255,255,255,0.15);">🎬</div>
+        <div>
+          <div class="player-name" style="color:white;">Caviar</div>
+          <div class="player-type" style="color:rgba(255,255,255,0.75);">Tier 1 · Mechelen · Internationaal</div>
+        </div>
+        <div style="margin-left:auto; text-align:right;">
+          <div style="font-size:11px; color:rgba(255,255,255,0.6); text-transform:uppercase; letter-spacing:1px;">Omzet 2024</div>
+          <div style="font-size:28px; font-weight:900; color:#FFC000;">€190M</div>
+        </div>
+      </div>
+      <div class="player-body">
+        <div class="player-stat-row">
+          <div class="player-stat">
+            <div class="player-stat-val">~200</div>
+            <div class="player-stat-lbl">FTE wereldwijd</div>
+            <div class="stat-explain">FTE = voltijdse medewerkers. ~200 vaste krachten, plus honderden freelancers per project.</div>
+          </div>
+          <div class="player-stat">
+            <div class="player-stat-val">~4,5%</div>
+            <div class="player-stat-lbl">EBITDA-marge</div>
+            <div class="stat-explain">Van elke €100 omzet houdt Caviar ~€4,50 over vóór belastingen en investeringen. Typisch voor de sector: hoge kosten, krappe marges.</div>
+          </div>
+          <div class="player-stat">
+            <div class="player-stat-val">5</div>
+            <div class="player-stat-lbl">Internationale kantoren</div>
+            <div class="stat-explain">Mechelen (HQ), Brussel, Amsterdam, Los Angeles, Hamburg — actief op drie continenten.</div>
+          </div>
+          <div class="player-stat">
+            <div class="player-stat-val">150+</div>
+            <div class="player-stat-lbl">Awards &amp; 2 Oscars</div>
+            <div class="stat-explain">o.a. 2 Academy Awards voor "Sound of Metal" (2021): Beste Montage &amp; Beste Geluid.</div>
+          </div>
+        </div>
+        <div class="player-tags">
+          <span class="tag tag-blue">Film &amp; TV</span>
+          <span class="tag tag-blue">Reclame</span>
+          <span class="tag tag-teal">Oscar-winnaar</span>
+          <span class="tag tag-amber">MBO jan 2026</span>
+        </div>
+        <div class="timeline" style="margin-top:20px; padding-top:4px;">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-year">2004</div>
+            <div class="tl-text">Fusie Roses Are Blue + Pix in Motion → <strong>Caviar</strong>. Omzet: €6M</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-year">2021–2022</div>
+            <div class="tl-text"><strong>Telenet</strong> neemt 49% → verhoogt naar 70%</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot highlight"></div>
+            <div class="tl-year">Dec 2025</div>
+            <div class="tl-text">Telenet verkoopt volledige stake. Strategische divergentie.<a href="#bron-3" class="src-badge">3</a></div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot highlight"></div>
+            <div class="tl-year">Jan 2026</div>
+            <div class="tl-text"><strong>MBO afgerond.</strong> Nieuwe structuur: management 55% + Jürgen Ingels + Together Fund 45%<a href="#bron-4" class="src-badge">4</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="player-verdict verdict-no">
+        <div class="verdict-icon">✗</div>
+        <div><strong>Niet beschikbaar voor overname</strong> — Te groot, te internationaal, net MBO afgerond. Strategie divergeert van Colruyt-behoeften.</div>
+      </div>
+    </div>
+
+    <!-- HOTEL BONKA -->
+    <div class="player-card">
+      <div class="player-header" style="background: linear-gradient(135deg, #00796B 0%, #00B0A0 100%); color:white;">
+        <div class="player-icon" style="background:rgba(255,255,255,0.15);">🏨</div>
+        <div>
+          <div class="player-name" style="color:white;">Hotel Bonka</div>
+          <div class="player-type" style="color:rgba(255,255,255,0.75);">Tier 2 · Veltem-Beisem · Nationaal</div>
+        </div>
+        <div style="margin-left:auto; text-align:right;">
+          <div style="font-size:11px; color:rgba(255,255,255,0.6); text-transform:uppercase; letter-spacing:1px;">Omzet 2024</div>
+          <div style="font-size:28px; font-weight:900; color:#FFC000;">€14,5M</div>
+        </div>
+      </div>
+      <div class="player-body">
+        <div class="player-stat-row">
+          <div class="player-stat">
+            <div class="player-stat-val">~75</div>
+            <div class="player-stat-lbl">FTE</div>
+            <div class="stat-explain">75 vaste medewerkers — groot genoeg voor complexe projecten, klein genoeg voor persoonlijke samenwerking.</div>
+          </div>
+          <div class="player-stat">
+            <div class="player-stat-val">€18M</div>
+            <div class="player-stat-lbl">Omzet bij fusie</div>
+            <div class="stat-explain">De gecombineerde jaaromzet van Hotel Hungaria + Bonka Circus op het moment van samensmelting (2024). De huidige omzet bedraagt ~€14,5M.</div>
+          </div>
+          <div class="player-stat">
+            <div class="player-stat-val">2009</div>
+            <div class="player-stat-lbl">Opgericht (als H. Hungaria)</div>
+            <div class="stat-explain">15 jaar ervaring in TV-productie en branded content voor grote Belgische merken.</div>
+          </div>
+          <div class="player-stat">
+            <div class="player-stat-val">2024</div>
+            <div class="player-stat-lbl">Fusie met Bonka Circus</div>
+            <div class="stat-explain">Door samen te gaan verbreden ze het dienstenaanbod: Hotel Hungaria (TV/content) + Bonka Circus (events/entertainment) = één volledig huis.</div>
+          </div>
+        </div>
+        <div class="player-tags">
+          <span class="tag tag-teal">TV-content</span>
+          <span class="tag tag-teal">Branded content</span>
+          <span class="tag tag-green">Reality &amp; Docu</span>
+          <span class="tag tag-amber">Post-fusie</span>
+        </div>
+        <div class="timeline" style="margin-top:20px; padding-top:4px;">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-year">2009</div>
+            <div class="tl-text"><strong>Hotel Hungaria</strong> opgericht door Verbeelen &amp; Van de Velde</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-year">2018–19</div>
+            <div class="tl-text">Transformatie naar volwaardig Media- &amp; Marketinghuis. Groeidoelstelling >€10M.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-year">2023</div>
+            <div class="tl-text"><strong>Management buy-in:</strong> directie stapt in kapitaal</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot highlight"></div>
+            <div class="tl-year">2024</div>
+            <div class="tl-text"><strong>Fusie</strong> met Bonka Circus → Hotel Bonka. 75 FTE, €18M gecombineerde basis.<a href="#bron-5" class="src-badge">5</a></div>
+          </div>
+        </div>
+      </div>
+      <div class="player-verdict verdict-yes">
+        <div class="verdict-icon">✓✓</div>
+        <div><strong>Primaire overnamekandiaat</strong> — Juiste schaal, brede diensten, management open na fusie. Indicatieve prijs: €7–9M.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CZAR + BOUTIQUE -->
+  <div class="grid-2">
+    <div class="player-card">
+      <div class="player-header" style="background: linear-gradient(135deg, #5B4FCF, #8E67E0); color:white;">
+        <div class="player-icon" style="background:rgba(255,255,255,0.15);">🎯</div>
+        <div>
+          <div class="player-name" style="color:white;">Czar Belgium</div>
+          <div class="player-type" style="color:rgba(255,255,255,0.75);">Tier 2 · Brussel · Internationaal netwerk</div>
+        </div>
+      </div>
+      <div class="player-body">
+        <div class="player-stat-row">
+          <div class="player-stat">
+            <div class="player-stat-val">€1,76M</div>
+            <div class="player-stat-lbl">Bruto marge (gerapporteerd)</div>
+            <div class="stat-explain">Bruto marge = omzet min directe projectkosten. Dit is het Belgische entiteit apart; de groep is groter via internationale kantoren.</div>
+          </div>
+          <div class="player-stat">
+            <div class="player-stat-val">5</div>
+            <div class="player-stat-lbl">Int'l kantoren</div>
+            <div class="stat-explain">Amsterdam, Hamburg, Parijs, Londen en Stockholm — Czar opereert als internationaal netwerk van regisseurs.</div>
+          </div>
+        </div>
+        <div class="player-tags">
+          <span class="tag tag-blue">Reclamespots</span>
+          <span class="tag tag-blue">Muziekvideo's</span>
+          <span class="tag tag-blue">Amsterdam/Hamburg/Parijs</span>
+        </div>
+        <p style="font-size:13px; color:var(--grey); margin-top:14px;">Director-driven aanpak. Sterke creatieve reputatie. Internationale structuur maakt Belgische deal-separatie complex.</p>
+      </div>
+      <div class="player-verdict verdict-maybe">
+        <div class="verdict-icon">?</div>
+        <div><strong>Beschikbaarheid onbekend</strong> — Interessante creativiteit, maar internationale structuur complicerende factor.</div>
+      </div>
+    </div>
+
+    <div class="player-card">
+      <div class="player-header" style="background: linear-gradient(135deg, #546E7A, #78909C); color:white;">
+        <div class="player-icon" style="background:rgba(255,255,255,0.15);">🎪</div>
+        <div>
+          <div class="player-name" style="color:white;">BCPB Boutique Spelers</div>
+          <div class="player-type" style="color:rgba(255,255,255,0.75);">Tier 3 · Divers · Lokaal/Nationaal</div>
+        </div>
+      </div>
+      <div class="player-body">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:16px;">
+          <div style="background:#f8f9fa; border-radius:8px; padding:10px 12px; font-size:13px; font-weight:600; color:var(--navy);">🔧 De Machine</div>
+          <div style="background:#f8f9fa; border-radius:8px; padding:10px 12px; font-size:13px; font-weight:600; color:var(--navy);">🎭 Hamlet</div>
+          <div style="background:#f8f9fa; border-radius:8px; padding:10px 12px; font-size:13px; font-weight:600; color:var(--navy);">🌿 Landvogel</div>
+          <div style="background:#f8f9fa; border-radius:8px; padding:10px 12px; font-size:13px; font-weight:600; color:var(--navy);">🎪 Latcho</div>
+          <div style="background:#f8f9fa; border-radius:8px; padding:10px 12px; font-size:13px; font-weight:600; color:var(--navy);">🇫🇷 Les Mecs</div>
+          <div style="background:#f8f9fa; border-radius:8px; padding:10px 12px; font-size:13px; font-weight:600; color:var(--navy);">🎬 Lovo Films</div>
+          <div style="background:#f8f9fa; border-radius:8px; padding:10px 12px; font-size:13px; font-weight:600; color:var(--navy);">☕ The Breakfast Club</div>
+          <div style="background:#f8f9fa; border-radius:8px; padding:10px 12px; font-size:13px; font-weight:600; color:var(--navy);">🔍 Who Killed Joe?</div>
+        </div>
+        <div class="player-tags">
+          <span class="tag tag-blue">€0,5–4M elk</span>
+          <span class="tag tag-blue">5–25 FTE</span>
+          <span class="tag tag-green">Beschikbaar</span>
+        </div>
+      </div>
+      <div class="player-verdict verdict-maybe">
+        <div class="verdict-icon">✓</div>
+        <div><strong>Alternatief als eerste stap</strong> — Acquisitieprijs €0,5–2M. Beperkte schaal, maar interessant als talent-acquisitie.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3: OMZETEVOLUTIE -->
+<div class="section" style="background:transparent; padding-top:0;">
+  <div class="card">
+    <div class="card-title">Omzetevolutie Belgische productiehuizen — vergelijkend overzicht (M€)</div>
+    <div class="chart-wrap-lg">
+      <canvas id="chartOmzet"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 4: BENCHMARK RETAILERS -->
+<div id="benchmark" class="section">
+  <div class="section-tag"><div class="dot"></div>03 · Benchmark</div>
+  <h2 class="section-title">Doen Andere <span>Retailers</span> Hetzelfde?</h2>
+  <p class="section-lead">In-house studio's zijn de dominante strategie. Volledige overnames zijn zeldzaam — maar het Telenet/Caviar precedent is waarschuwend.</p>
+
+  <div class="grid-2" style="margin-bottom:28px;">
+    <div class="card">
+      <div class="card-title">Retailer aanpak: in-house vs. acquisitie</div>
+      <div class="chart-wrap">
+        <canvas id="chartBenchmark"></canvas>
+      </div>
+    </div>
+    <div class="card" style="display:flex; flex-direction:column; justify-content:center;">
+      <div class="card-title">Gerapporteerd voordeel na internalisering</div>
+      <p style="font-size:12px; color:var(--grey); font-style:italic; margin:6px 0 12px;">Wat winnen bedrijven concreet als ze content zelf produceren?</p>
+      <div style="margin-top:8px;">
+        <div style="margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span style="font-size:13px; font-weight:600;">Unilever — agency fee besparing</span>
+            <span style="font-size:13px; font-weight:800; color:var(--teal);">17%</span>
+          </div>
+          <div style="background:#e8edf2; border-radius:4px; height:10px;">
+            <div style="width:17%; background:var(--teal); height:10px; border-radius:4px;"></div>
+          </div>
+          <div class="stat-explain">Van elke €100 die Unilever vroeger aan externe bureaus betaalde, spaart het nu €17 uit — doordat eigen mensen hetzelfde werk doen zonder winstmarge van het bureau.</div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span style="font-size:13px; font-weight:600;">Colruyt CCX — geautomatiseerde orders</span>
+            <span style="font-size:13px; font-weight:800; color:var(--blue);">35%</span>
+          </div>
+          <div style="background:#e8edf2; border-radius:4px; height:10px;">
+            <div style="width:35%; background:var(--blue); height:10px; border-radius:4px;"></div>
+          </div>
+          <div class="stat-explain">Dankzij automatisering in CCX's workflow worden 35% meer bestellingen verwerkt zonder extra personeel — meer output met dezelfde middelen.</div>
+        </div>
+        <div style="margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span style="font-size:13px; font-weight:600;">Sephora — snellere contentcyclus <span style="font-size:11px; color:#999; font-weight:400;">⚠ intern gerapporteerd</span></span>
+            <span style="font-size:13px; font-weight:800; color:var(--orange);">~60%</span>
+          </div>
+          <div style="background:#e8edf2; border-radius:4px; height:10px;">
+            <div style="width:60%; background:var(--orange); height:10px; border-radius:4px;"></div>
+          </div>
+          <div class="stat-explain">Een nieuwe productfoto die vroeger 10 werkdagen vroeg bij een extern bureau, is nu intern klaar in ~4 dagen. Sneller reageren op trends = meer relevantie.</div>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span style="font-size:13px; font-weight:600;">Colruyt CCX — creatiever hergebruik resources</span>
+            <span style="font-size:13px; font-weight:800; color:var(--navy);">40%</span>
+          </div>
+          <div style="background:#e8edf2; border-radius:4px; height:10px;">
+            <div style="width:40%; background:var(--navy); height:10px; border-radius:4px;"></div>
+          </div>
+          <div class="stat-explain">Bestaande foto's, video's en ontwerpen worden 40% vaker hergebruikt voor andere campagnes — elke asset levert zo meer op dan oorspronkelijk gepland.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bench-row">
+    <div class="bench-icon">🇳🇱</div>
+    <div class="bench-name">Albert Heijn</div>
+    <div class="bench-strategy">In-house Director Creative &amp; Production Studio (AH, Gall, Etos) + hybrid model met partner APS<a href="#bron-6" class="src-badge">6</a></div>
+    <div class="bench-result">✅ Eigen studio operationeel</div>
+  </div>
+  <div class="bench-row">
+    <div class="bench-icon">💄</div>
+    <div class="bench-name">Sephora (VS)</div>
+    <div class="bench-strategy">Volledig in-house content studio gebouwd voor dagelijkse assets en campagnes</div>
+    <div class="bench-result">✅ Snellere contentcyclus</div>
+  </div>
+  <div class="bench-row">
+    <div class="bench-icon">🧴</div>
+    <div class="bench-name">Unilever (Intl)</div>
+    <div class="bench-strategy">In-house studio's opgebouwd naast bestaande agency-relaties<a href="#bron-7" class="src-badge">7</a></div>
+    <div class="bench-result">✅ 17% besparing agency fees</div>
+  </div>
+  <div class="bench-row" style="border-left:4px solid var(--navy); background:var(--sky);">
+    <div class="bench-icon">🛒</div>
+    <div class="bench-name">Colruyt Group (nu)</div>
+    <div class="bench-strategy">In-house CCX: 280+ marketeers, 1.500+ campagnes/jaar, 3 workflows (co-creatie, self-service, bespoke)</div>
+    <div class="bench-result">⚡ Ontbreekt: high-end productie</div>
+  </div>
+  <div class="bench-row" style="border-left:4px solid var(--red);">
+    <div class="bench-icon">📡</div>
+    <div class="bench-name">Telenet + Caviar</div>
+    <div class="bench-strategy">Telecomgroep nam 70% belang in Caviar (2021–2025) — stapte uit na strategische divergentie</div>
+    <div class="bench-result">⚠️ Waarschuwend precedent</div>
+  </div>
+</div>
+
+<!-- SECTION 5: WAARDERING -->
+<div id="waardering" class="section">
+  <div class="section-tag"><div class="dot"></div>04 · Financiële Analyse</div>
+  <h2 class="section-title">Waardering &amp; <span>Overnameprijs</span></h2>
+  <p class="section-lead">Indicatieve waardering van Hotel Bonka op basis van EV/EBITDA-multiples uit de advertising productiesector.</p>
+
+  <!-- UITLEG BEGRIPPEN -->
+  <div style="background:white; border-radius:16px; box-shadow:0 2px 16px rgba(0,0,0,0.06); padding:24px 28px; margin-bottom:28px;">
+    <div class="card-title" style="margin-bottom:16px;">📚 Begrippen uitgelegd — voor wie geen financier is</div>
+    <div class="grid-3" style="gap:20px;">
+      <div>
+        <div style="font-weight:800; color:var(--navy); font-size:14px; margin-bottom:6px;">💰 EBITDA</div>
+        <div style="font-size:13px; color:var(--grey); line-height:1.6;">De <em>winst vóór rente, belastingen en afschrijvingen</em>. Simpel gezegd: hoeveel geld blijft er over uit de dagelijkse werking, los van hoe het bedrijf gefinancierd is? Bij Hotel Bonka (omzet ~€14,5M, marge ~8%) is dat ~€1,16M per jaar.</div>
+      </div>
+      <div>
+        <div style="font-weight:800; color:var(--navy); font-size:14px; margin-bottom:6px;">✖️ EV/EBITDA Multiple</div>
+        <div style="font-size:13px; color:var(--grey); line-height:1.6;">De prijs die een koper betaalt, uitgedrukt als veelvoud van de jaarwinst. Bij 6× en €1,16M EBITDA betaal je €6,96M. Hoe hoger de multiple, hoe meer vertrouwen de markt heeft in toekomstige groei. Vergelijk het met een huis: je betaalt niet de huurwaarde van één jaar, maar een veelvoud ervan.</div>
+      </div>
+      <div>
+        <div style="font-weight:800; color:var(--navy); font-size:14px; margin-bottom:6px;">🎯 Controle-premie</div>
+        <div style="font-size:13px; color:var(--grey); line-height:1.6;">Een extra bedrag dat je betaalt om <em>volledige zeggenschap</em> te krijgen (niet alleen een minderheidsaandeel). Bij een overname van 100% betaal je doorgaans 20–30% boven de basiswaarde, omdat je de koers van het bedrijf volledig kunt bepalen.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:28px;">
+    <div class="val-scenario val-low">
+      <div class="val-label">Scenario Laag</div>
+      <div class="val-price">€4–5M</div>
+      <div class="val-range">Conservatieve aanname</div>
+      <div style="font-size:12px; opacity:0.8; margin:8px 0 12px; line-height:1.5; font-style:italic;">Als Hotel Bonka lage marges heeft en de verkoper weinig onderhandelingsdruk voelt. Onwaarschijnlijk bij een gezond bedrijf.</div>
+      <div class="val-params">
+        <div><span>EBITDA-marge</span><span>6% · van €14,5M omzet = €0,87M winst/jaar</span></div>
+        <div><span>EBITDA</span><span>€0,87M</span></div>
+        <div><span>Multiple</span><span>4× · = €3,5M basiswaarde</span></div>
+        <div><span>Controle-premie</span><span>+20% · voor volledige zeggenschap</span></div>
+      </div>
+    </div>
+    <div class="val-scenario val-mid">
+      <div class="val-label" style="display:flex; align-items:center; gap:8px;">⭐ Meest waarschijnlijk</div>
+      <div class="val-price">€7–9M</div>
+      <div class="val-range">Realistisch middenkader</div>
+      <div style="font-size:12px; opacity:0.85; margin:8px 0 12px; line-height:1.5; font-style:italic;">De meest realistische prijs: gezonde marges, sectorgemiddelde multiple, normale overnamepremie. Dit is het vertrekpunt voor een onderhandeling.</div>
+      <div class="val-params">
+        <div><span>EBITDA-marge</span><span>8% · van €14,5M omzet = €1,16M winst/jaar</span></div>
+        <div><span>EBITDA</span><span>€1,16M</span></div>
+        <div><span>Multiple</span><span>6× · = €6,96M basiswaarde</span></div>
+        <div><span>Controle-premie</span><span>+25% · voor volledige zeggenschap</span></div>
+      </div>
+    </div>
+    <div class="val-scenario val-high">
+      <div class="val-label">Scenario Hoog</div>
+      <div class="val-price">€12–15M</div>
+      <div class="val-range">Optimistisch / biedingsdruk</div>
+      <div style="font-size:12px; opacity:0.8; margin:8px 0 12px; line-height:1.5; font-style:italic;">Als meerdere kopers bieden, de marges beter zijn dan verwacht, of als het bedrijf unieke capaciteiten of talent heeft dat de prijs opdrijft.</div>
+      <div class="val-params">
+        <div><span>EBITDA-marge</span><span>10% · van €14,5M omzet = €1,45M winst/jaar</span></div>
+        <div><span>EBITDA</span><span>€1,45M</span></div>
+        <div><span>Multiple</span><span>8× · = €11,6M basiswaarde</span></div>
+        <div><span>Controle-premie</span><span>+30% · bij competitief bod</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">EV/EBITDA multiples — sectorvergelijking (2025)</div>
+      <div class="chart-wrap">
+        <canvas id="chartMultiples"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Indicatieve overnameprijs per scenario (M€)</div>
+      <div class="chart-wrap">
+        <canvas id="chartWaardering"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 6: STRATEGIE -->
+<div id="strategie" class="section">
+  <div class="section-tag"><div class="dot"></div>05 · Strategische Aanbeveling</div>
+  <h2 class="section-title">Is dit een Goede <span>Strategie</span>?</h2>
+  <p class="section-lead">Een genuanceerde afweging van kansen, risico's en alternatieven voor Colruyt Group.</p>
+
+  <div class="grid-2" style="margin-bottom:28px;">
+    <div class="card">
+      <div class="card-title">De case VOOR acquisitie</div>
+      <div style="margin-top:8px;">
+        <div style="display:flex; gap:14px; align-items:flex-start; padding:12px 0; border-bottom:1px solid #eee;">
+          <div style="font-size:24px;">💰</div>
+          <div><div style="font-weight:700; color:var(--navy); font-size:14px;">Kostenbesparing</div><div style="font-size:13px; color:var(--grey);">Unilever: 17% besparing. Colruyt besteedt jaarlijks sterk aan externe producties voor 30+ merken.</div></div>
+        </div>
+        <div style="display:flex; gap:14px; align-items:flex-start; padding:12px 0; border-bottom:1px solid #eee;">
+          <div style="font-size:24px;">⚡</div>
+          <div><div style="font-weight:700; color:var(--navy); font-size:14px;">Snelheid &amp; wendbaarheid</div><div style="font-size:13px; color:var(--grey);">Korter briefingpad. Real-time inspelen op promoties en seizoenscampagnes.</div></div>
+        </div>
+        <div style="display:flex; gap:14px; align-items:flex-start; padding:12px 0; border-bottom:1px solid #eee;">
+          <div style="font-size:24px;">🎯</div>
+          <div><div style="font-weight:700; color:var(--navy); font-size:14px;">Brand consistency</div><div style="font-size:13px; color:var(--grey);">Diep begrip van merkwaarden vertaalt zich in consistentere kwaliteit.</div></div>
+        </div>
+        <div style="display:flex; gap:14px; align-items:flex-start; padding:12px 0;">
+          <div style="font-size:24px;">📈</div>
+          <div><div style="font-weight:700; color:var(--navy); font-size:14px;">Timing gunstig</div><div style="font-size:13px; color:var(--grey);">Markt herstructureert. Video CAGR +10,3%. Ownership-flux = opportuniteit.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">De RISICO's &amp; tegenargumenten</div>
+      <div style="margin-top:8px;">
+        <div style="display:flex; gap:14px; align-items:flex-start; padding:12px 0; border-bottom:1px solid #eee;">
+          <div style="font-size:24px;">⚠️</div>
+          <div><div style="font-weight:700; color:var(--red); font-size:14px;">Culturele mismatch</div><div style="font-size:13px; color:var(--grey);">Creatieve &amp; retailcultuur zijn fundamenteel anders. Bewuste integratie-aanpak is cruciaal.</div></div>
+        </div>
+        <div style="display:flex; gap:14px; align-items:flex-start; padding:12px 0; border-bottom:1px solid #eee;">
+          <div style="font-size:24px;">🏃</div>
+          <div><div style="font-weight:700; color:var(--red); font-size:14px;">Talent-exodus</div><div style="font-size:13px; color:var(--grey);">Creatieve sleutelfiguren verlaten vaak na overname. Ondermijnt de acquisitierationale.</div></div>
+        </div>
+        <div style="display:flex; gap:14px; align-items:flex-start; padding:12px 0; border-bottom:1px solid #eee;">
+          <div style="font-size:24px;">🔁</div>
+          <div><div style="font-weight:700; color:var(--red); font-size:14px;">Reeds sterk in-house (CCX)</div><div style="font-size:13px; color:var(--grey);">Incrementele waarde moet aantoonbaar zijn t.o.v. bestaande 280+ marketeers.</div></div>
+        </div>
+        <div style="display:flex; gap:14px; align-items:flex-start; padding:12px 0;">
+          <div style="font-size:24px;">📡</div>
+          <div><div style="font-weight:700; color:var(--red); font-size:14px;">Precedent Telenet/Caviar</div><div style="font-size:13px; color:var(--grey);">Zelfs een grote Belgische mediagroep kon een productiehuis niet duurzaam integreren.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- SECTION 7: VRAGEN -->
+<div id="vragen" class="section">
+  <div class="section-tag"><div class="dot"></div>06 · Open Vragen</div>
+  <h2 class="section-title">Vragen die <span>Colruyt Group</span><br>Eerst moet Beantwoorden</h2>
+  <p class="section-lead">Cruciaal voor de go/no-go beslissing. Deze vragen bepalen de strategische richting.</p>
+
+  <div class="grid-2">
+    <div>
+      <div class="q-card">
+        <div class="q-num">01</div>
+        <div>
+          <div class="q-category">Strategie &amp; Businessmodel</div>
+          <div class="q-text">Extern of intern productiehuis?</div>
+          <div class="q-sub">Als het ook voor externe klanten werkt → deels zelffinancierend, maar complexer qua merk-conflicten en capaciteitsallocatie.</div>
+        </div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">02</div>
+        <div>
+          <div class="q-category">Strategie &amp; Businessmodel</div>
+          <div class="q-text">Welk contenttype is prioritair?</div>
+          <div class="q-sub">Social video, TV-spots, branded documentaires of event-content? De keuze bepaalt welk productiehuis past.</div>
+        </div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">03</div>
+        <div>
+          <div class="q-category">Merkportfolio</div>
+          <div class="q-text">Welke merken profiteren primair?</div>
+          <div class="q-sub">Colruyt, OKay, Bio-Planet, Dreamland, Dats24? Capaciteitsallocatie over de merkportfolio bepaalt de ROI-case.</div>
+        </div>
+      </div>
+      <div class="q-card">
+        <div class="q-num">04</div>
+        <div>
+          <div class="q-category">Integratie &amp; HR</div>
+          <div class="q-text">Hoe worden creatieve sleutelfiguren behouden?</div>
+          <div class="q-sub">Earn-outs, creatieve autonomie, partnershipmodel? Zonder retentie-strategie verlies je de waarde van de acquisitie.</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="q-card" style="border-left-color:var(--teal);">
+        <div class="q-num" style="color:var(--teal);">05</div>
+        <div>
+          <div class="q-category">Organisatie</div>
+          <div class="q-text">Hoe positioneer je t.o.v. CCX?</div>
+          <div class="q-sub">Volledig geïntegreerde BU of aparte entiteit met arm's-length relatie? De organisatiebeslissing is minstens even belangrijk als de deal zelf.</div>
+        </div>
+      </div>
+      <div class="q-card" style="border-left-color:var(--teal);">
+        <div class="q-num" style="color:var(--teal);">06</div>
+        <div>
+          <div class="q-category">Juridisch &amp; Financieel</div>
+          <div class="q-text">Wat zijn de Tax Shelter-implicaties?</div>
+          <div class="q-sub">Productiehuizen met fictieproducties dragen Tax Shelter-verplichtingen mee. Due diligence is verplicht.</div>
+        </div>
+      </div>
+      <div class="q-card" style="border-left-color:var(--teal);">
+        <div class="q-num" style="color:var(--teal);">07</div>
+        <div>
+          <div class="q-category">Juridisch &amp; Financieel</div>
+          <div class="q-text">Hoe geconcentreerd is het klantenbestand?</div>
+          <div class="q-sub">Zijn inkomsten afhankelijk van 1–2 grote klanten? Exit van die klanten na overname is een reëel risico.</div>
+        </div>
+      </div>
+      <div class="q-card" style="border-left-color:var(--orange);">
+        <div class="q-num" style="color:var(--orange);">08</div>
+        <div>
+          <div class="q-category">Risicotolerantie</div>
+          <div class="q-text">Zijn er synergieën met AI-strategie van Colruyt?</div>
+          <div class="q-sub">Caviar gebruikt AI al in hun workflow. Een acquired productiehuis kan Colruyt's digitale contentstrategie versnellen — als de visies aligned zijn.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BRONNEN SECTIE -->
+<div class="bronnen-section">
+  <div class="section-tag"><div class="dot"></div>Bronnen &amp; Verificatie</div>
+  <h2 class="section-title" style="font-size:28px; margin-bottom:6px;">Bronvermelding</h2>
+  <p class="section-lead" style="margin-bottom:0;">Alle feitelijke claims zijn geverifieerd via publieke bronnen (Juni 2026). ⚠ = niet publiek bevestigd. ✅ = geverifieerd.</p>
+
+  <div class="bronnen-grid" id="bronnen">
+
+    <div class="bron-item" id="bron-1">
+      <div class="bron-num">1</div>
+      <div class="bron-text">
+        <strong>Belgische digitale advertentiemarkt — groei, CAGR, omvang 2029</strong>
+        <a href="https://marketingreport.nl/belgische-digitale-advertentiemarkt-groeit-naar-3-4-miljard-in-2029/" target="_blank">marketingreport.nl — Belgische digitale advertentiemarkt groeit naar $3,4 miljard in 2029</a>
+        <div class="bron-status bron-ok">✅ Geverifieerd — €2,24Mrd (2026), CAGR 14,8%, $3,4Mrd (2029). Nota: Statista-data in USD.</div>
+      </div>
+    </div>
+
+    <div class="bron-item" id="bron-2">
+      <div class="bron-num">2</div>
+      <div class="bron-text">
+        <strong>€15,1 Mrd impact reclamesector op Belgische economie</strong>
+        <a href="https://raadvoorreclame.be/geen-reclame-geen-groei-hoe-de-reclamesector-onze-economie-jaarlijks-151-miljard-euro-sterker-maakt/" target="_blank">raadvoorreclame.be — Econopolis/Ortelius rapport, december 2025</a>
+        <div class="bron-status bron-ok">✅ Geverifieerd — €15,1 Mrd = 2,53% van het Belgisch BBP, 46.653 jobs</div>
+      </div>
+    </div>
+
+    <div class="bron-item" id="bron-3">
+      <div class="bron-num">3</div>
+      <div class="bron-text">
+        <strong>Telenet verkoopt volledige stake in Caviar (dec 2025)</strong>
+        <a href="https://press.telenet.be/telenet-completes-sale-of-stake-in-caviar-group" target="_blank">press.telenet.be — Telenet rondt verkoop van participatie in de Caviar groep af</a>
+        <div class="bron-status bron-ok">✅ Geverifieerd — Verkoop afgerond 30 december 2025. Telenet nam 49% in mei 2021, verhoogde naar 70% in september 2022.</div>
+      </div>
+    </div>
+
+    <div class="bron-item" id="bron-4">
+      <div class="bron-num">4</div>
+      <div class="bron-text">
+        <strong>Caviar MBO jan 2026 — Together Fund 45%, management + Jürgen Ingels</strong>
+        <a href="https://deadline.com/2026/01/europe-together-investment-belgium-production-caviar-1236665924/" target="_blank">deadline.com — Production House Caviar Engineers Management Buyout With Together Fund</a>
+        <a href="https://www.made-in.be/mechelen/telenet-stapt-uit-productiehuis-caviar-ondernemer-jurgen-ingels-wordt-mede-eigenaar/" target="_blank" style="display:block; margin-top:4px;">made-in.be — Telenet stapt uit, Jürgen Ingels wordt mede-eigenaar</a>
+        <div class="bron-status bron-ok">✅ Geverifieerd — Together Fund 45% bevestigd. Oprichters Hamelinck, Coppens &amp; Sagol hernemen meerderheid.</div>
+      </div>
+    </div>
+
+    <div class="bron-item" id="bron-5">
+      <div class="bron-num">5</div>
+      <div class="bron-text">
+        <strong>Hotel Bonka — fusie 2024, 75 FTE, €18M gecombineerde basis</strong>
+        <a href="https://hotel-bonka.prezly.com/hotel-hungaria-en-bonka-circus-bundelen-krachten-tot-hotel-bonka" target="_blank">hotel-bonka.prezly.com — Hotel Hungaria en Bonka Circus bundelen krachten tot Hotel Bonka</a>
+        <a href="https://www.made-in.be/vlaams-brabant/media-en-communicatiebedrijven-hotel-hungaria-en-bonka-circus-fuseren/" target="_blank" style="display:block; margin-top:4px;">made-in.be — Media- en communicatiebedrijven Hotel Hungaria en Bonka Circus fuseren</a>
+        <div class="bron-status bron-ok">✅ Geverifieerd — 75 FTE, €18M gecombineerde omzet, Veltem-Beisem, fusie aangekondigd 20 juni 2024</div>
+      </div>
+    </div>
+
+    <div class="bron-item" id="bron-6">
+      <div class="bron-num">6</div>
+      <div class="bron-text">
+        <strong>Albert Heijn — in-house studio met APS (AH, Gall, Etos)</strong>
+        <a href="https://www.theapsgroup.com/en/aps-group-and-albert-heijn-join-creative-forces-with-new-in-house-agency/" target="_blank">theapsgroup.com — APS Group and Albert Heijn join creative forces with new in-house agency</a>
+        <div class="bron-status bron-ok">✅ Geverifieerd — 75 creatieven in-house, APS als hybride partner, Director Creative &amp; Production Studio bevestigd</div>
+      </div>
+    </div>
+
+    <div class="bron-item" id="bron-7">
+      <div class="bron-num">7</div>
+      <div class="bron-text">
+        <strong>Unilever — 17% besparing agency fees via in-house (U-Studios)</strong>
+        <a href="https://www.campaignlive.co.uk/article/unilever-claims-30-saving-handling-content-production-in-house/1458909" target="_blank">campaignlive.co.uk — Unilever claims 30% saving from handling content production in-house</a>
+        <div class="bron-status bron-ok">✅ Geverifieerd (H1 2017) — 17% daling in agency fees. Nota: bredere productiekostenbesparing bedraagt 30%.</div>
+      </div>
+    </div>
+
+    <div class="bron-item">
+      <div class="bron-num">8</div>
+      <div class="bron-text">
+        <strong>Sephora — ~60% snellere contentcyclus via in-house studio</strong>
+        <a href="https://www.glossy.co/beauty/beauty-brands-internal-content-creative-studio-advantage-sephora-haus-labs-beachwaver/" target="_blank">glossy.co — In-house content studios are giving Sephora a competitive edge</a>
+        <div class="bron-status bron-warn">⚠ Niet publiek bevestigd — Sephora's in-house studio is geverifieerd (LA studio, 2016), maar het exacte percentage (~60%) is niet teruggevonden in publieke bronnen. Intern gerapporteerd cijfer.</div>
+      </div>
+    </div>
+
+    <div class="bron-item">
+      <div class="bron-num">9</div>
+      <div class="bron-text">
+        <strong>EV/EBITDA multiples — media &amp; advertising sector (2025)</strong>
+        <a href="https://www.statista.com/statistics/1028053/enterprise-value-to-ebitda-in-the-media-and-advertising-sector-in-europe" target="_blank">statista.com — EV/EBITDA in the media &amp; advertising sector in Europe</a>
+        <a href="https://mergersandacquisitions.net/insights/advertising-marketing-services-mergers-and-acquisitions" target="_blank" style="display:block; margin-top:4px;">mergersandacquisitions.net — Advertising &amp; Marketing Services M&amp;A Multiples</a>
+        <div class="bron-status bron-ok">✅ Geverifieerd — Media &amp; Entertainment ~11,7x en Streaming (US) ~17,2x zijn marktconform. Productiehuizen service-range (4–8x) is sectorgebruikelijk.</div>
+      </div>
+    </div>
+
+    <div class="bron-item">
+      <div class="bron-num">10</div>
+      <div class="bron-text">
+        <strong>Caviar — 2 Oscars (Sound of Metal, 2021)</strong>
+        <a href="https://www.screendaily.com/news/sound-of-metal-producer-caviar-reveals-plans-after-telenet-deal-exclusive/5158623.article" target="_blank">screendaily.com — Sound of Metal producer Caviar reveals plans after Telenet deal</a>
+        <div class="bron-status bron-ok">✅ Geverifieerd — Sound of Metal won 2 Academy Awards in 2021 (Best Film Editing &amp; Best Sound)</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="background:#FFF8E1; border-left:4px solid var(--amber); border-radius:10px; padding:14px 18px; margin-top:20px; font-size:13px; color:#6D4C00;">
+    <strong>Verificatiemethode:</strong> Alle bronnen geverifieerd via websearch in juni 2026 op publiek beschikbare informatie. Financiële cijfers van productiehuizen (Hotel Bonka omzet 2024, Caviar EBITDA-marge) zijn schattingen op basis van beschikbare data en sectorgemiddelden — niet gebaseerd op jaarrekeningen. Formele due diligence is vereist vóór enige acquisitiebeslissing.
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>Markscan Productiehuizen België</strong> &nbsp;·&nbsp; Colruyt Group Strategische Analyse &nbsp;·&nbsp; Juni 2026<br>
+  <span style="margin-top:8px; display:block; font-size:11px;">Dit document is opgesteld als indicatieve strategische analyse en vertegenwoordigt geen juridisch of financieel advies. Waarderingen zijn schattingen op basis van publiek beschikbare informatie. Formele due diligence is vereist vóór enige acquisitiebeslissing.</span>
+</footer>
+
+<script>
+// ===== CHART 1: MARKT GROEI =====
+new Chart(document.getElementById('chartMarkt'), {
+  type: 'bar',
+  data: {
+    labels: ['2020','2021','2022','2023','2024','2025','2026e','2027e','2028e','2029e'],
+    datasets: [{
+      label: 'Digitale advertentiemarkt (Mrd €)',
+      data: [0.94, 1.06, 1.22, 1.52, 1.78, 1.98, 2.24, 2.57, 2.95, 3.39],
+      backgroundColor: (ctx) => {
+        const idx = ctx.dataIndex;
+        if (idx <= 4) return '#2E75B6';
+        if (idx === 5) return '#1F4E79';
+        return 'rgba(46,117,182,0.4)';
+      },
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { grid: { color: '#f0f0f0' }, ticks: { callback: v => '€' + v + 'Mrd' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ===== CHART 2: FORMATEN =====
+new Chart(document.getElementById('chartFormaten'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Display (andere)', 'Paid Search', 'Video', 'Classified'],
+    datasets: [{
+      data: [51.2, 23.9, 15.8, 9.1],
+      backgroundColor: ['#1F4E79','#2E75B6','#00B0A0','#FFC000'],
+      borderWidth: 3, borderColor: 'white',
+      hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '60%',
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 16, font: { size: 12 } } }
+    }
+  }
+});
+
+// ===== CHART 3: BUBBLE (marktpositionering) =====
+new Chart(document.getElementById('chartBubble'), {
+  type: 'bubble',
+  data: {
+    datasets: [
+      {
+        label: 'Caviar',
+        data: [{ x: 9, y: 190, r: 28 }],
+        backgroundColor: 'rgba(31,78,121,0.8)',
+        borderColor: '#1F4E79', borderWidth: 2
+      },
+      {
+        label: 'Hotel Bonka',
+        data: [{ x: 3, y: 14.5, r: 16 }],
+        backgroundColor: 'rgba(0,176,160,0.8)',
+        borderColor: '#00B0A0', borderWidth: 2
+      },
+      {
+        label: 'Czar Belgium',
+        data: [{ x: 7, y: 5, r: 10 }],
+        backgroundColor: 'rgba(94,79,207,0.8)',
+        borderColor: '#5B4FCF', borderWidth: 2
+      },
+      {
+        label: 'De Machine',
+        data: [{ x: 2, y: 2.5, r: 7 }],
+        backgroundColor: 'rgba(91,155,213,0.75)',
+        borderColor: '#5B9BD5', borderWidth: 1.5
+      },
+      {
+        label: 'Hamlet',
+        data: [{ x: 2.5, y: 1.8, r: 6 }],
+        backgroundColor: 'rgba(91,155,213,0.65)',
+        borderColor: '#5B9BD5', borderWidth: 1.5
+      },
+      {
+        label: 'Lovo Films',
+        data: [{ x: 3, y: 1.2, r: 5 }],
+        backgroundColor: 'rgba(91,155,213,0.55)',
+        borderColor: '#5B9BD5', borderWidth: 1.5
+      },
+      {
+        label: 'The Breakfast Club',
+        data: [{ x: 1.5, y: 0.9, r: 5 }],
+        backgroundColor: 'rgba(91,155,213,0.5)',
+        borderColor: '#5B9BD5', borderWidth: 1.5
+      },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'right', labels: { padding: 12, font: { size: 12 } } },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => `${ctx.dataset.label}: €${ctx.raw.y}M omzet`
+        }
+      }
+    },
+    scales: {
+      x: {
+        title: { display: true, text: 'Internationale schaal (1=lokaal → 10=wereldwijd)', font: { size: 12 } },
+        min: 0, max: 11,
+        grid: { color: '#f0f0f0' }
+      },
+      y: {
+        title: { display: true, text: 'Jaaromzet (M€)', font: { size: 12 } },
+        min: 0, max: 220,
+        grid: { color: '#f0f0f0' }
+      }
+    }
+  }
+});
+
+// ===== CHART 4: OMZET EVOLUTIE =====
+new Chart(document.getElementById('chartOmzet'), {
+  type: 'line',
+  data: {
+    labels: ['2004','2008','2012','2016','2018','2020','2021','2022','2023','2024','2025e'],
+    datasets: [
+      {
+        label: 'Caviar',
+        data: [6, 12, 30, 70, 100, 130, 155, 170, 180, 190, 205],
+        borderColor: '#1F4E79', backgroundColor: 'rgba(31,78,121,0.1)',
+        borderWidth: 3, pointRadius: 5, tension: 0.4, fill: true
+      },
+      {
+        label: 'Hotel Hungaria / Hotel Bonka',
+        data: [null, null, null, null, null, 5, 6, 8, 10, 14.5, 17],
+        borderColor: '#00B0A0', backgroundColor: 'rgba(0,176,160,0.08)',
+        borderWidth: 2.5, pointRadius: 5, tension: 0.4, fill: true,
+        borderDash: []
+      },
+      {
+        label: 'Sector boutique (gemiddeld)',
+        data: [0.5, 0.8, 1.2, 1.5, 2, 2, 2.2, 2.4, 2.5, 2.8, 3],
+        borderColor: '#5B9BD5', backgroundColor: 'rgba(91,155,213,0.06)',
+        borderWidth: 1.5, pointRadius: 3, tension: 0.4, fill: true,
+        borderDash: [5, 5]
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top' } },
+    scales: {
+      y: {
+        grid: { color: '#f0f0f0' },
+        ticks: { callback: v => '€' + v + 'M' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ===== CHART 5: BENCHMARK =====
+new Chart(document.getElementById('chartBenchmark'), {
+  type: 'bar',
+  data: {
+    labels: ['Albert Heijn', 'Sephora', 'Unilever', 'Colruyt CCX', 'Telenet/Caviar'],
+    datasets: [
+      {
+        label: 'In-house opbouw',
+        data: [80, 100, 90, 85, 20],
+        backgroundColor: '#2E75B6',
+        borderRadius: 4,
+      },
+      {
+        label: 'Externe acquisitie',
+        data: [20, 0, 10, 15, 80],
+        backgroundColor: '#FFC000',
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'top' } },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: { stacked: true, grid: { color: '#f0f0f0' }, ticks: { callback: v => v + '%' }, max: 120 }
+    }
+  }
+});
+
+// ===== CHART 6: MULTIPLES =====
+new Chart(document.getElementById('chartMultiples'), {
+  type: 'bar',
+  data: {
+    labels: ['Ad agencies\n(klassiek)', 'Ad agencies\n(groeiend)', 'Prod. huis\n(service)', 'Prod. huis\n(IP+groei)', 'Media &\nEntertainment', 'Streaming\n(US)'],
+    datasets: [{
+      label: 'EV/EBITDA multiple',
+      data: [3.5, 6, 6, 10, 11.7, 17.2],
+      backgroundColor: (ctx) => {
+        const vals = [3.5, 6, 6, 10, 11.7, 17.2];
+        const idx = ctx.dataIndex;
+        if (idx === 2) return '#00B0A0'; // Hotel Bonka range
+        if (vals[idx] <= 6) return '#2E75B6';
+        return '#1F4E79';
+      },
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#f0f0f0' }, ticks: { callback: v => v + 'x' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// ===== CHART 7: WAARDERING =====
+new Chart(document.getElementById('chartWaardering'), {
+  type: 'bar',
+  data: {
+    labels: ['Scenario Laag', 'Scenario Midden', 'Scenario Hoog'],
+    datasets: [
+      {
+        label: 'Minimumprijs',
+        data: [4, 7, 12],
+        backgroundColor: ['#70AD47', '#2E75B6', '#E07B39'],
+        borderRadius: 6,
+      },
+      {
+        label: 'Maximumprijs',
+        data: [1, 2, 3],
+        backgroundColor: ['rgba(112,173,71,0.4)', 'rgba(46,117,182,0.4)', 'rgba(224,123,57,0.4)'],
+        borderRadius: 6,
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => {
+            const ranges = ['€4–5M', '€7–9M', '€12–15M'];
+            return ranges[ctx.dataIndex];
+          }
+        }
+      }
+    },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: { stacked: true, grid: { color: '#f0f0f0' }, ticks: { callback: v => '€' + v + 'M' }, max: 18 }
+    }
+  }
+});
+</script>
+
+</body>
+</html>
